@@ -20,7 +20,7 @@
 <div class="space-label">Tu organización</div><nav class="nav-group">
 <button class="nav-btn active" data-view="home"><span>⌂</span> Inicio</button>
 <button class="nav-btn" data-view="planner"><span>▦</span> Planner</button>
-<button class="nav-btn" data-view="templates"><span>▤</span> Plantillas</button><button class="nav-btn" data-view="lists"><span>☷</span> Mis listas</button>
+<button class="nav-btn" data-view="templates"><span>▤</span> Plantillas</button><button class="nav-btn" data-view="tutorial"><span>ⓘ</span> Cómo empezar</button><button class="nav-btn" data-view="lists"><span>☷</span> Mis listas</button>
 <button class="nav-btn" data-view="custom"><span>✧</span> Personalizar espacio</button>
 <button class="nav-btn" data-view="future"><span>♡</span> Próximamente</button>
 </nav>
@@ -51,7 +51,10 @@
 <div class="template-grid" id="templateGrid"></div>
 <div class="notice">Las plantillas de esta primera versión crean una estructura inicial para tu espacio. Podrás cambiar su nombre y color desde Personalizar espacio.</div>
 </section>
-<section class="view" id="view-custom">
+<section class="view" id="view-tutorial">
+<div class="welcome"><div><div class="eyebrow">Te acompañamos paso a paso</div><h1>Tu espacio comienza aquí.</h1><p class="sub">Una pequeña guía para elegir una plantilla o crear algo propio.</p></div></div>
+<div class="panel" style="max-width:760px"><div class="eyebrow" id="guideProgress">PASO 1 DE 4</div><div style="height:5px;background:#eee8ef;border-radius:9px;margin:12px 0 22px;overflow:hidden"><div id="guideBar" style="height:100%;width:25%;background:#927ba2;border-radius:9px"></div></div><h2 id="guideTitle" style="font:500 25px 'Playfair Display',serif">1. Piensa para qué lo necesitas</h2><p class="sub" id="guideText">Puedes organizar tu trabajo, tus estudios, tu vida personal o un proyecto.</p><div class="notice" id="guideTip">Consejo: empieza por una sola necesidad.</div><div class="modal-actions"><button class="secondary" id="guideBack" disabled>Anterior</button><button class="primary" id="guideNext">Siguiente</button></div></div>
+<div class="section-head"><h2>¿Ya sabes qué quieres crear?</h2></div><div class="quick-grid"><button class="quick" data-go="templates"><span class="ico">▤</span><strong>Elegir una plantilla</strong><small>Comienza con una estructura lista</small></button><button class="quick" data-go="custom"><span class="ico">✧</span><strong>Crear desde cero</strong><small>Elige nombre y apariencia</small></button></div></section><section class="view" id="view-custom">
 <div class="welcome"><div><div class="eyebrow">A tu manera</div><h1>Personaliza tu espacio.</h1><p class="sub">Dale un nombre y elige el tono que más te guste.</p></div></div>
 <div class="panel" style="max-width:620px"><label for="spaceName">Nombre del espacio</label><input class="field" id="spaceName" maxlength="35" placeholder="Ej. Mi universidad"><label for="spaceColor">Color de identidad</label><select class="field" id="spaceColor"><option value="lav">Lavanda</option><option value="sage">Verde salvia</option><option value="sand">Arena</option><option value="rose">Rosa suave</option></select><div style="display:flex;justify-content:end;margin-top:10px"><button class="primary" id="saveSpace">Guardar cambios</button></div></div>
 <div class="section-head"><h2>Mis espacios</h2></div><div class="panel" id="customSpaces"></div>
@@ -89,7 +92,7 @@ function renderSpaces(){ $('spaceList').innerHTML=state.spaces.map(s=>'<button c
 function taskHTML(t){return '<label class="task '+(t.done?'done':'')+'"><input type="checkbox" data-task="'+t.id+'" '+(t.done?'checked':'')+'><span class="task-name">'+escapeHTML(t.name)+'</span><span class="task-date">'+(t.done?'Hecha':'')+'</span></label>'}
 function renderTasks(){let ts=tasks();$('homeTasks').innerHTML=ts.length?ts.slice(0,4).map(taskHTML).join(''):'<div class="empty">Todavía no hay tareas. Puedes añadir la primera en tu Planner.</div>';let visible=ts.filter(t=>filter==='all'||(filter==='done'?t.done:!t.done));$('plannerTasks').innerHTML=visible.length?visible.map(taskHTML).join(''):'<div class="empty">No hay tareas en esta lista. Todo puede comenzar con un pequeño paso.</div>';document.querySelectorAll('[data-task]').forEach(c=>c.onchange=()=>{let t=state.tasks.find(x=>x.id===c.dataset.task);if(t)t.done=c.checked;save()});}
 function render(){renderSpaces();renderTasks();renderLists();$('plannerSpace').textContent=current().name;$('spaceName').value=current().name;$('spaceColor').value=current().color}
-function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('crumb').textContent=({home:'Inicio',planner:'Planner',templates:'Plantillas',lists:'Mis listas',custom:'Personalizar',future:'Próximamente'})[name]||'Inicio';if(name==='lists')renderLists();if(name==='home')renderTasks();if(name==='planner')renderTasks();window.scrollTo({top:0,behavior:'smooth'})}
+function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('crumb').textContent=({home:'Inicio',planner:'Planner',templates:'Plantillas',lists:'Mis listas',tutorial:'Cómo empezar',custom:'Personalizar',future:'Próximamente'})[name]||'Inicio';if(name==='lists')renderLists();if(name==='home')renderTasks();if(name==='planner')renderTasks();window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{showView(b.dataset.view);$('sidebar').classList.remove('open')});
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showView(b.dataset.go));
 function listsForSpace(){return state.lists.filter(l=>l.space===state.active)}
@@ -114,9 +117,28 @@ document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.da
 function openModal(){modalMode='create';$('modalTitle').textContent='Crear un espacio';$('modalText').textContent='Puedes separar tu vida personal, tus estudios o tus proyectos.';$('modalName').value='';$('modal').classList.add('show');$('modalName').focus()}
 $('addSpace').onclick=openModal;$('cancelModal').onclick=()=>$('modal').classList.remove('show');$('confirmModal').onclick=()=>{let name=$('modalName').value.trim();if(!name){$('modalName').focus();return}let id='space-'+Date.now().toString(36);state.spaces.push({id,name,color:'lav'});state.active=id;$('modal').classList.remove('show');save();showView('home');toast('Tu nuevo espacio está listo')};$('modalName').addEventListener('keydown',e=>{if(e.key==='Enter')$('confirmModal').click()});
 $('saveSpace').onclick=()=>{let s=current();s.name=$('spaceName').value.trim()||s.name;s.color=$('spaceColor').value;save();toast('Cambios guardados')};
-const templates=[['Agenda diaria','Un lugar para tus prioridades y tareas de hoy.','lav'],['Agenda semanal','Organiza tu semana con una mirada general.','green'],['Agenda mensual','Ten presentes tus fechas y objetivos.','peach'],['Planificador académico','Separa tus tareas y tiempos de estudio.','green'],['Seguimiento de hábitos','Acompaña tus rutinas paso a paso.','lav'],['Organizador de proyectos','Ordena ideas y próximos pasos.','peach']];
-$('templateGrid').innerHTML=templates.map((t,i)=>'<button class="template" data-template="'+i+'"><div class="preview '+t[2]+'"><div class="preview-line short"></div><div class="preview-line"></div><div class="preview-line short"></div><div class="preview-boxes"><i></i><i></i><i></i></div></div><strong>'+t[0]+'</strong><small>'+t[1]+'</small><div style="color:var(--plum);font-size:11px;font-weight:600;margin-top:12px">Usar plantilla →</div></button>').join('');
-$('templateGrid').querySelectorAll('[data-template]').forEach(b=>b.onclick=()=>{let t=templates[Number(b.dataset.template)];let id='space-'+Date.now().toString(36);state.spaces.push({id,name:t[0],color:t[2]==='green'?'sage':t[2]==='peach'?'sand':'lav'});state.active=id;save();showView('planner');toast('Plantilla añadida a tus espacios')});
+const templates=[
+{name:'Agenda para trabajar',desc:'Planifica tu jornada, reuniones, entregas y pausas.',color:'lav',tasks:['Revisar prioridades del día','Organizar reuniones y compromisos','Avanzar en la tarea más importante','Preparar pendientes para mañana']},
+{name:'Agenda para estudiantes',desc:'Organiza clases, estudio, entregas y exámenes.',color:'green',tasks:['Revisar horarios y clases','Anotar tareas y fechas de entrega','Reservar un bloque de estudio','Repasar apuntes de hoy']},
+{name:'Agenda diaria',desc:'Un lugar para tus prioridades y tareas de hoy.',color:'lav',tasks:['Elegir tres prioridades','Organizar mis pendientes']},
+{name:'Agenda semanal',desc:'Organiza tu semana con una mirada general.',color:'green',tasks:['Definir objetivos de la semana','Revisar compromisos']},
+{name:'Agenda mensual',desc:'Ten presentes tus fechas y objetivos.',color:'peach',tasks:['Anotar fechas importantes','Definir un objetivo del mes']},
+{name:'Seguimiento de hábitos',desc:'Acompaña tus rutinas paso a paso.',color:'lav',tasks:['Elegir un hábito para practicar']},
+{name:'Organizador de proyectos',desc:'Ordena ideas y próximos pasos.',color:'peach',tasks:['Definir el siguiente paso','Anotar una idea importante']}
+];
+$('templateGrid').innerHTML=templates.map((t,i)=>'<button class="template" data-template="'+i+'"><div class="preview '+t.color+'"><div class="preview-line short"></div><div class="preview-line"></div><div class="preview-line short"></div><div class="preview-boxes"><i></i><i></i><i></i></div></div><strong>'+t.name+'</strong><small>'+t.desc+'</small><div style="color:var(--plum);font-size:11px;font-weight:600;margin-top:12px">Usar plantilla →</div></button>').join('');
+$('templateGrid').querySelectorAll('[data-template]').forEach(b=>b.onclick=()=>{let t=templates[Number(b.dataset.template)],id='space-'+Date.now().toString(36);state.spaces.push({id,name:t.name,color:t.color==='green'?'sage':t.color==='peach'?'sand':'lav'});state.active=id;t.tasks.forEach((name,i)=>state.tasks.unshift({id:id+'-task-'+i,space:id,name,done:false}));save();showView('planner');toast('Tu agenda está lista para personalizar')});
+const guideSteps=[
+['1. Piensa para qué lo necesitas','Puedes organizar tu trabajo, tus estudios, tu vida personal o un proyecto. No necesitas tenerlo todo decidido.','Empieza por una sola necesidad. Siempre podrás añadir más herramientas después.'],
+['2. Elige una plantilla o empieza en blanco','En Plantillas encontrarás agendas preparadas para trabajar y estudiar. Si prefieres decidir cada detalle, entra en Personalizar espacio.','Una plantilla es un punto de partida: puedes adaptarla a tu manera.'],
+['3. Dale identidad a tu espacio','Ponle un nombre fácil de reconocer y elige un color. Por ejemplo: Mi trabajo, Universidad o Mi emprendimiento.','Puedes crear varios espacios separados para no mezclar tus actividades.'],
+['4. Añade tus tareas y listas','En Planner añade actividades. En Mis listas crea listas de compras, materiales o pendientes. Marca lo que termines.','Ve poco a poco. Un espacio útil es el que se adapta a ti.']
+];
+let guideStep=0;
+function renderGuide(){let s=guideSteps[guideStep];$('guideProgress').textContent='PASO '+(guideStep+1)+' DE '+guideSteps.length;$('guideBar').style.width=((guideStep+1)/guideSteps.length*100)+'%';$('guideTitle').textContent=s[0];$('guideText').textContent=s[1];$('guideTip').textContent='Consejo: '+s[2];$('guideBack').disabled=guideStep===0;$('guideNext').textContent=guideStep===guideSteps.length-1?'Ir a plantillas':'Siguiente'}
+$('guideBack').onclick=()=>{guideStep=Math.max(0,guideStep-1);renderGuide()};
+$('guideNext').onclick=()=>{if(guideStep===guideSteps.length-1){guideStep=0;renderGuide();showView('templates')}else{guideStep++;renderGuide()}};
+renderGuide();
 $('mobileMenu').onclick=()=>$('sidebar').classList.toggle('open');
 $('today').textContent=new Intl.DateTimeFormat('es',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
 render();
