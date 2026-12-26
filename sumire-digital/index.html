@@ -30,7 +30,7 @@
 <main class="main">
 <header class="topbar"><div class="top-actions"><button class="mobile-menu" id="mobileMenu" aria-label="Abrir menú">☰</button><span class="crumb">Sumire Digital　/　<span id="crumb">Inicio</span></span></div><div class="top-actions"><span class="crumb">Vista de prueba</span><span class="avatar">✿</span></div></header>
 <div class="content">
-<section class="view active" id="view-home">
+<section class="view" id="view-home">
 <div class="welcome"><div><div class="eyebrow">Tu espacio personal</div><h1>Qué bueno que estás aquí.</h1><p class="sub">Organiza tus ideas con calma. Este espacio es tuyo.</p></div><div class="date" id="today"></div></div>
 <div class="panel"><div class="eyebrow">Un paso a la vez</div><h2 style="font:500 23px 'Playfair Display',serif;margin:8px 0">Haz espacio para lo que importa.</h2><p class="sub">Elige dónde quieres continuar hoy.</p>
 <div class="quick-grid" style="margin-top:20px">
@@ -42,7 +42,7 @@
 <div class="section-head"><h2>Tu día, sin prisa</h2><button class="small-link" data-go="planner">Ver agenda →</button></div>
 <div class="task-layout"><div class="panel"><div class="eyebrow">Tareas pendientes</div><div id="homeTasks" class="task-list"></div></div><div class="panel"><div class="eyebrow">Un espacio a tu manera</div><h3 style="font:500 20px 'Playfair Display',serif;margin:10px 0">¿Te gustaría empezar con una plantilla?</h3><p class="sub" style="font-size:12px;margin-bottom:15px">Puedes elegir una estructura lista o crear tu propio espacio.</p><button class="primary" data-go="templates">Explorar plantillas</button></div></div>
 </section>
-<section class="view" id="view-builder">
+<section class="view active" id="view-builder">
 <div class="welcome"><div><div class="eyebrow">Tu agenda, construida contigo</div><h1>Diseñemos tu espacio.</h1><p class="sub">No tienes que elegir una agenda completa. Escoge solo las herramientas que te sirven hoy; podrás cambiarlas después.</p></div></div>
 <div class="panel" style="max-width:760px">
 <div class="eyebrow">1 · Un poco de contexto</div>
@@ -177,4 +177,5 @@ $('saveProfile').onclick=()=>{state.profile={age:$('profileAge').value,activity:
 $('mobileMenu').onclick=()=>$('sidebar').classList.toggle('open');
 $('today').textContent=new Intl.DateTimeFormat('es',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
 render();
+showView('builder');
 </script></body></html>
