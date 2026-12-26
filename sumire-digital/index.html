@@ -20,6 +20,7 @@
 <div class="space-label">Tu organización</div><nav class="nav-group">
 <button class="nav-btn active" data-view="home"><span>⌂</span> Inicio</button>
 <button class="nav-btn" data-view="planner"><span>▦</span> Planner</button>
+<button class="nav-btn" data-view="builder"><span>✧</span> Diseñar mi agenda</button>
 <button class="nav-btn" data-view="templates"><span>▤</span> Plantillas</button><button class="nav-btn" data-view="tutorial"><span>ⓘ</span> Cómo empezar</button><button class="nav-btn" data-view="lists"><span>☷</span> Mis listas</button>
 <button class="nav-btn" data-view="custom"><span>✧</span> Personalizar espacio</button>
 <button class="nav-btn" data-view="future"><span>♡</span> Próximamente</button>
@@ -40,6 +41,38 @@
 </div></div>
 <div class="section-head"><h2>Tu día, sin prisa</h2><button class="small-link" data-go="planner">Ver agenda →</button></div>
 <div class="task-layout"><div class="panel"><div class="eyebrow">Tareas pendientes</div><div id="homeTasks" class="task-list"></div></div><div class="panel"><div class="eyebrow">Un espacio a tu manera</div><h3 style="font:500 20px 'Playfair Display',serif;margin:10px 0">¿Te gustaría empezar con una plantilla?</h3><p class="sub" style="font-size:12px;margin-bottom:15px">Puedes elegir una estructura lista o crear tu propio espacio.</p><button class="primary" data-go="templates">Explorar plantillas</button></div></div>
+</section>
+<section class="view" id="view-builder">
+<div class="welcome"><div><div class="eyebrow">Tu agenda, construida contigo</div><h1>Diseñemos tu espacio.</h1><p class="sub">No tienes que elegir una agenda completa. Escoge solo las herramientas que te sirven hoy; podrás cambiarlas después.</p></div></div>
+<div class="panel" style="max-width:760px">
+<div class="eyebrow">1 · Un poco de contexto</div>
+<label for="profileAge">¿En qué rango de edad estás?</label>
+<select class="field" id="profileAge"><option value="">Prefiero no decirlo</option><option value="under13">Menos de 13 años</option><option value="13-17">13 a 17 años</option><option value="18-24">18 a 24 años</option><option value="25-34">25 a 34 años</option><option value="35-49">35 a 49 años</option><option value="50plus">50 años o más</option></select>
+<label for="profileActivity">Actualmente, ¿qué ocupa más tu tiempo?</label>
+<select class="field" id="profileActivity"><option value="">Elige una opción</option><option>Estudio</option><option>Trabajo</option><option>Estudio y trabajo</option><option>Emprendimiento o proyectos</option><option>Vida personal y hogar</option><option>Otra combinación</option></select>
+<div class="eyebrow" style="margin-top:24px">2 · Elige tus herramientas</div>
+<p class="sub" style="font-size:12px;margin-bottom:12px">Puedes seleccionar varias. Esta selección inicial incluye calendario, agenda diaria, notas y hábitos.</p>
+<div class="module-choices" id="moduleChoices" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">
+<label class="task"><input type="checkbox" value="calendar" checked><span class="task-name">▦ Calendario</span></label>
+<label class="task"><input type="checkbox" value="daily" checked><span class="task-name">☀ Agenda diaria</span></label>
+<label class="task"><input type="checkbox" value="weekly"><span class="task-name">▤ Agenda semanal</span></label>
+<label class="task"><input type="checkbox" value="monthly"><span class="task-name">▧ Vista mensual</span></label>
+<label class="task"><input type="checkbox" value="yearly"><span class="task-name">◇ Vista anual</span></label>
+<label class="task"><input type="checkbox" value="notes" checked><span class="task-name">✎ Notas y cuaderno</span></label>
+<label class="task"><input type="checkbox" value="diary"><span class="task-name">♡ Diario personal</span></label>
+<label class="task"><input type="checkbox" value="finance"><span class="task-name">◫ Finanzas personales</span></label>
+<label class="task"><input type="checkbox" value="shopping"><span class="task-name">☷ Lista de compras</span></label>
+<label class="task"><input type="checkbox" value="study"> <span class="task-name">✐ Organización de estudio</span></label>
+<label class="task"><input type="checkbox" value="work"><span class="task-name">▣ Trabajo y proyectos</span></label>
+<label class="task"><input type="checkbox" value="habits" checked><span class="task-name">✿ Seguimiento de hábitos</span></label>
+</div>
+<div class="eyebrow" style="margin-top:24px">3 · ¿Cómo te gusta organizarte?</div>
+<select class="field" id="profileStyle"><option value="simple">Listas sencillas y casillas para marcar</option><option value="classic">Agenda clásica con fechas y prioridades</option><option value="advanced">Organización detallada con horarios y proyectos</option><option value="creative">Una mezcla creativa con elementos decorativos</option></select>
+<div class="eyebrow" style="margin-top:24px">4 · ¿Qué tipo de páginas te gustaría imprimir?</div>
+<select class="field" id="profilePrint"><option value="both">Páginas en blanco y páginas con fechas</option><option value="blank">Solo páginas en blanco reutilizables</option><option value="dated">Páginas con fechas</option><option value="none">Por ahora no necesito imprimir</option></select>
+<div style="display:flex;justify-content:flex-end;margin-top:18px"><button class="primary" id="saveProfile">Guardar mi selección</button></div>
+<p class="notice">Esta es una configuración inicial y editable. La edad solo sirve para orientar sugerencias; no limita las herramientas que puedes elegir. Por ahora, los datos se guardan en este navegador, no en una cuenta.</p>
+</div>
 </section>
 <section class="view" id="view-planner">
 <div class="welcome"><div><div class="eyebrow" id="plannerSpace">Mi espacio</div><h1>Mi Planner</h1><p class="sub">Un plan flexible para acompañar tus días.</p></div><button class="primary" id="newTask">＋ Nueva tarea</button></div>
@@ -92,7 +125,7 @@ function renderSpaces(){ $('spaceList').innerHTML=state.spaces.map(s=>'<button c
 function taskHTML(t){return '<label class="task '+(t.done?'done':'')+'"><input type="checkbox" data-task="'+t.id+'" '+(t.done?'checked':'')+'><span class="task-name">'+escapeHTML(t.name)+'</span><span class="task-date">'+(t.done?'Hecha':'')+'</span></label>'}
 function renderTasks(){let ts=tasks();$('homeTasks').innerHTML=ts.length?ts.slice(0,4).map(taskHTML).join(''):'<div class="empty">Todavía no hay tareas. Puedes añadir la primera en tu Planner.</div>';let visible=ts.filter(t=>filter==='all'||(filter==='done'?t.done:!t.done));$('plannerTasks').innerHTML=visible.length?visible.map(taskHTML).join(''):'<div class="empty">No hay tareas en esta lista. Todo puede comenzar con un pequeño paso.</div>';document.querySelectorAll('[data-task]').forEach(c=>c.onchange=()=>{let t=state.tasks.find(x=>x.id===c.dataset.task);if(t)t.done=c.checked;save()});}
 function render(){renderSpaces();renderTasks();renderLists();$('plannerSpace').textContent=current().name;$('spaceName').value=current().name;$('spaceColor').value=current().color}
-function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('crumb').textContent=({home:'Inicio',planner:'Planner',templates:'Plantillas',lists:'Mis listas',tutorial:'Cómo empezar',custom:'Personalizar',future:'Próximamente'})[name]||'Inicio';if(name==='lists')renderLists();if(name==='home')renderTasks();if(name==='planner')renderTasks();window.scrollTo({top:0,behavior:'smooth'})}
+function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('crumb').textContent=({home:'Inicio',planner:'Planner',templates:'Plantillas',lists:'Mis listas',tutorial:'Cómo empezar',builder:'Diseñar mi agenda',custom:'Personalizar',future:'Próximamente'})[name]||'Inicio';if(name==='lists')renderLists();if(name==='builder')loadProfile();if(name==='home')renderTasks();if(name==='planner')renderTasks();window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{showView(b.dataset.view);$('sidebar').classList.remove('open')});
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showView(b.dataset.go));
 function listsForSpace(){return state.lists.filter(l=>l.space===state.active)}
@@ -139,6 +172,8 @@ function renderGuide(){let s=guideSteps[guideStep];$('guideProgress').textConten
 $('guideBack').onclick=()=>{guideStep=Math.max(0,guideStep-1);renderGuide()};
 $('guideNext').onclick=()=>{if(guideStep===guideSteps.length-1){guideStep=0;renderGuide();showView('templates')}else{guideStep++;renderGuide()}};
 renderGuide();
+function loadProfile(){const p=state.profile||{};if($('profileAge'))$('profileAge').value=p.age||'';if($('profileActivity'))$('profileActivity').value=p.activity||'';if($('profileStyle'))$('profileStyle').value=p.style||'simple';if($('profilePrint'))$('profilePrint').value=p.print||'both';document.querySelectorAll('#moduleChoices input').forEach(x=>x.checked=(p.modules||['calendar','daily','notes','habits']).includes(x.value))}
+$('saveProfile').onclick=()=>{state.profile={age:$('profileAge').value,activity:$('profileActivity').value,style:$('profileStyle').value,print:$('profilePrint').value,modules:[...document.querySelectorAll('#moduleChoices input:checked')].map(x=>x.value)};save();toast('Tu selección quedó guardada. Puedes modificarla cuando quieras.')};
 $('mobileMenu').onclick=()=>$('sidebar').classList.toggle('open');
 $('today').textContent=new Intl.DateTimeFormat('es',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
 render();
