@@ -38,7 +38,7 @@ button{font:600 13px 'DM Sans',sans-serif;cursor:pointer}
 select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink);font:13px 'DM Sans',sans-serif;outline-color:#b99ac8}
 .hidden{display:none}
 .error{color:#a34f68;font-size:12px;text-align:center;min-height:18px;margin-top:12px}
-.answer-summary{display:grid;gap:12px;margin-top:24px}.answer-group{padding:16px 18px;background:#fcf9fd;border:1px solid var(--line);border-radius:15px}.answer-group h3{margin:0 0 7px;color:var(--purple-dark);font-size:11px;letter-spacing:.08em;text-transform:uppercase}.answer-group p{margin:0;color:var(--ink);font-size:13px;line-height:1.7}.answer-group ul{margin:0;padding-left:18px;color:var(--ink);font-size:13px;line-height:1.8}.footer{text-align:center;color:#9a919f;font-size:11px;margin-top:20px}
+.footer{text-align:center;color:#9a919f;font-size:11px;margin-top:20px}
 @media(max-width:480px){body{padding:16px}.panel{border-radius:21px}.brand{margin-bottom:18px}}
 </style>
 </head>
@@ -161,20 +161,24 @@ select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:1
   <section class="screen" id="completion">
     <div class="eyebrow">Tu espacio comienza aquí</div>
     <h2 class="question-title">¡Gracias por contarnos sobre ti!</h2>
-    <p class="intro" id="summary">Tus respuestas nos ayudarán a preparar un espacio que puedas adaptar a tu manera.</p>
-    <div class="actions"><button class="primary" type="button" id="showAnswers">Ver mis respuestas</button></div>
-    <div id="answersPreview" class="answer-summary hidden" aria-live="polite"></div>
+    <p class="intro">Ya conocemos un poco más sobre ti y cómo te gustaría organizarte. Ahora podemos comenzar a preparar tu espacio. Tus preferencias podrán cambiarse cuando lo necesites.</p>
+    <div class="actions"><button class="primary" type="button" id="continueToSpace">Continuar</button></div>
+  </section>
+  <section class="screen" id="nextStep">
+    <div class="eyebrow">Tu espacio personal</div>
+    <h2 class="question-title">¡Comencemos!</h2>
+    <p class="intro">Tus preferencias están listas. El siguiente paso será diseñar y personalizar tu espacio.</p>
   </section>
 </div>
 <footer class="footer">Qué bueno que estás aquí. Este espacio es tuyo. ✿</footer>
 </main>
 <script>
-const screens=['welcome','questionnaire','workStatus','modules','workStyle','agendaChoice','completion'];
+const screens=['welcome','questionnaire','workStatus','modules','workStyle','agendaChoice','completion','nextStep'];
 function show(id){screens.forEach(name=>document.getElementById(name).classList.toggle('active',name===id));}
 function readAnswers(){try{return JSON.parse(sessionStorage.getItem('sumireOnboarding')||'{}')}catch(e){return {}}}
 function saveAnswers(a){sessionStorage.setItem('sumireOnboarding',JSON.stringify(a))}
 function selected(name){return document.querySelector('input[name="'+name+'"]:checked')}
-document.getElementById('start').addEventListener('click',()=>show('questionnaire'));
+document.getElementById('start').addEventListener('click',()=>{show('questionnaire');});
 document.querySelectorAll('input[name="userType"]').forEach(el=>el.addEventListener('change',()=>{
  const v=selected('userType').value;document.getElementById('ageArea').classList.remove('hidden');
  document.getElementById('ageLabel').textContent=v==='parent'?'¿Qué edad tiene tu hijo o hija?':v==='other'?'¿Qué edad tiene la persona que utilizará el espacio?':'¿En qué rango de edad estás?';
@@ -203,33 +207,21 @@ document.getElementById('continueStyle').addEventListener('click',()=>{
  const a=readAnswers();a.workStyle=v.value;saveAnswers(a);show('agendaChoice');
 });
 document.getElementById('backToStyle').addEventListener('click',()=>show('workStyle'));
-const labels={
- userType:{self:'Para mí; yo utilizaré este espacio.',parent:'Para mi hijo o hija.',other:'Para otra persona.'},
- ageRange:{under6:'Menos de 6 años','6-11':'De 6 a 11 años','12-17':'De 12 a 17 años','18-24':'De 18 a 24 años','25-34':'De 25 a 34 años','35-44':'De 35 a 44 años','45plus':'45 años o más'},
- workStatus:{study:'Estudio.',work:'Trabajo.','study-work':'Estudio y trabajo.',business:'Tengo un emprendimiento o negocio.','home-personal':'Me dedico principalmente a mi hogar y asuntos personales.',other:'Otra situación.'},
- workStyle:{lists:'Listas sencillas y prácticas.',visual:'Organización visual, dinámica e interactiva.',mixed:'Combinar ambas formas.',later:'Decidirlo más adelante y modificarlo según mis necesidades.'},
- agendaChoice:{'from-scratch':'Crear mi propia agenda desde cero.',template:'Utilizar una plantilla ya preparada.','customize-template':'Partir de una plantilla y modificarla a mi gusto.',later:'Explorar las opciones más adelante.'}
-};
-const moduleNames={'daily-agenda':'Agenda diaria','weekly-planner':'Planificador semanal',calendar:'Calendario mensual y anual',tasks:'Lista de tareas y pendientes',study:'Organizador de estudios','work-projects':'Organizador de trabajo o proyectos',finances:'Control de finanzas y gastos',shopping:'Lista de compras',diary:'Diario personal',notebooks:'Cuadernos para apuntes',notes:'Notas rápidas',habits:'Seguimiento de hábitos y objetivos','medication-reminders':'Recordatorios de medicamentos','daily-quotes':'Frases para tu día a día',other:'Otra herramienta'};
-function group(root,title,content){const box=document.createElement('section');box.className='answer-group';const h=document.createElement('h3');h.textContent=title;const p=document.createElement('p');p.textContent=content;box.append(h,p);root.append(box)}
-function renderSummary(){
- const a=readAnswers(),root=document.getElementById('answersPreview');root.replaceChildren();
- group(root,'¿Para quién es este espacio?',labels.userType[a.userType]||'Sin respuesta');
- group(root,'Edad',labels.ageRange[a.ageRange]||'Sin respuesta');
- group(root,'Situación actual',labels.workStatus[a.workStatus]||'Sin respuesta');
- const box=document.createElement('section');box.className='answer-group';const h=document.createElement('h3');h.textContent='Herramientas que te gustaría tener';const ul=document.createElement('ul');
- (a.modules||[]).forEach(v=>{const li=document.createElement('li');li.textContent=moduleNames[v]||'Otra herramienta';ul.append(li)});box.append(h,ul);root.append(box);
- group(root,'Tu forma de organizarte',labels.workStyle[a.workStyle]||'Sin respuesta');
- group(root,'Cómo quieres crear tu agenda',labels.agendaChoice[a.agendaChoice]||'Sin respuesta');
-}
-document.getElementById('showAnswers').addEventListener('click',()=>{
- const root=document.getElementById('answersPreview');if(root.classList.contains('hidden')){renderSummary();root.classList.remove('hidden');document.getElementById('showAnswers').textContent='Ocultar mis respuestas'}else{root.classList.add('hidden');document.getElementById('showAnswers').textContent='Ver mis respuestas'}
-});
 document.getElementById('finishOnboarding').addEventListener('click',()=>{
- const v=selected('agendaChoice');if(!v){document.getElementById('agendaError').textContent='Elige cómo te gustaría comenzar tu agenda.';return}
+ const v=selected('agendaChoice');
+ if(!v){document.getElementById('agendaError').textContent='Elige cómo te gustaría comenzar tu agenda.';return}
  const a=readAnswers();a.agendaChoice=v.value;saveAnswers(a);show('completion');
 });
-
+document.getElementById('continueToSpace').addEventListener('click',()=>{
+ const a=readAnswers();
+ const mainModule=(a.modules&&a.modules.length)?a.modules[0]:'daily-agenda';
+ const moduleTitles={'daily-agenda':'Mi agenda','weekly-planner':'Mi agenda','calendar':'Mi agenda',tasks:'Mis tareas',study:'Mi estudio','work-projects':'Mis proyectos',finances:'Mis finanzas',shopping:'Mis listas',diary:'Mi diario',notebooks:'Mis apuntes',notes:'Mis notas',habits:'Mis hábitos','medication-reminders':'Mis recordatorios','daily-quotes':'Mi espacio'};
+ const title=moduleTitles[mainModule]||'Mi espacio';
+ document.getElementById('completion').classList.remove('active');
+ const next=document.getElementById('nextStep');
+ next.querySelector('.question-title').textContent='¡Comencemos a crear '+title.toLowerCase()+'!';
+ next.classList.add('active');
+});
 </script>
 </body>
 </html>
