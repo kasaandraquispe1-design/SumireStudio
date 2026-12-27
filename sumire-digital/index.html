@@ -126,6 +126,45 @@ select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:1
       <button class="primary" id="continueModules" type="button">Continuar</button>
     </div>
   </section>
+  <section class="screen" id="workStyle">
+    <div class="eyebrow">Tu forma de organizarte</div>
+    <h2 class="question-title">¿Cómo prefieres organizar tu espacio?</h2>
+    <p class="question-help">No hay una forma correcta o incorrecta. Puedes cambiar tu elección y adaptar tu espacio más adelante.</p>
+    <div class="choice-list" role="radiogroup" aria-label="Preferencia de organización">
+      <label class="choice"><input type="radio" name="workStyle" value="lists"><span>Trabajar con listas sencillas y prácticas.</span></label>
+      <label class="choice"><input type="radio" name="workStyle" value="visual"><span>Utilizar una organización más visual, dinámica e interactiva.</span></label>
+      <label class="choice"><input type="radio" name="workStyle" value="mixed"><span>Combinar ambas formas.</span></label>
+      <label class="choice"><input type="radio" name="workStyle" value="later"><span>Prefiero decidirlo más adelante y modificarlo según mis necesidades.</span></label>
+    </div>
+    <div class="error" id="styleError" aria-live="polite"></div>
+    <div class="actions split">
+      <button class="secondary" id="backToModules" type="button">Volver</button>
+      <button class="primary" id="continueStyle" type="button">Continuar</button>
+    </div>
+  </section>
+  <section class="screen" id="agendaChoice">
+    <div class="eyebrow">El comienzo de tu agenda</div>
+    <h2 class="question-title">¿Cómo te gustaría crear tu agenda?</h2>
+    <p class="question-help">Podrás modificar tu elección más adelante. Incluso si comienzas con una plantilla, siempre podrás personalizarla.</p>
+    <div class="choice-list" role="radiogroup" aria-label="Forma de crear la agenda">
+      <label class="choice"><input type="radio" name="agendaChoice" value="from-scratch"><span>Crear mi propia agenda desde cero, eligiendo y distribuyendo las secciones.</span></label>
+      <label class="choice"><input type="radio" name="agendaChoice" value="template"><span>Utilizar una plantilla ya preparada y comenzar a usarla.</span></label>
+      <label class="choice"><input type="radio" name="agendaChoice" value="customize-template"><span>Combinar ambas: partir de una plantilla y modificarla a mi gusto.</span></label>
+      <label class="choice"><input type="radio" name="agendaChoice" value="later"><span>Todavía no lo sé; prefiero explorar las opciones más adelante.</span></label>
+    </div>
+    <div class="error" id="agendaError" aria-live="polite"></div>
+    <div class="actions split">
+      <button class="secondary" id="backToStyle" type="button">Volver</button>
+      <button class="primary" id="finishOnboarding" type="button">Finalizar</button>
+    </div>
+  </section>
+  <section class="screen" id="completion">
+    <div class="eyebrow">Tu espacio comienza aquí</div>
+    <h2 class="question-title">¡Gracias por contarnos sobre ti!</h2>
+    <p class="intro" id="summary">Tus respuestas nos ayudarán a preparar un espacio que puedas adaptar a tu manera.</p>
+    <div class="actions"><button class="primary" type="button" id="showAnswers">Ver mis respuestas</button></div>
+    <pre id="answersPreview" class="hidden" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#faf7fb;border:1px solid var(--line);border-radius:12px;padding:14px;font:12px 'DM Sans',sans-serif;color:var(--muted)"></pre>
+  </section>
 </div>
 <footer class="footer">Qué bueno que estás aquí. Este espacio es tuyo. ✿</footer>
 </main>
@@ -178,7 +217,45 @@ document.getElementById('continueModules').addEventListener('click',()=>{
   const answers=JSON.parse(sessionStorage.getItem('sumireOnboarding')||'{}');
   answers.modules=selected;
   sessionStorage.setItem('sumireOnboarding',JSON.stringify(answers));
-  modulesError.textContent='¡Perfecto! Hemos guardado las herramientas que te gustaría tener.';
+  modulesError.textContent='';
+  document.getElementById('modules').classList.remove('active');
+  document.getElementById('workStyle').classList.add('active');
+});
+document.getElementById('backToModules').addEventListener('click',()=>{
+  document.getElementById('workStyle').classList.remove('active');
+  document.getElementById('modules').classList.add('active');
+});
+document.getElementById('continueStyle').addEventListener('click',()=>{
+  const selected=document.querySelector('input[name="workStyle"]:checked');
+  const styleError=document.getElementById('styleError');
+  if(!selected){styleError.textContent='Selecciona la forma que mejor se adapte a ti.';return}
+  const answers=JSON.parse(sessionStorage.getItem('sumireOnboarding')||'{}');
+  answers.workStyle=selected.value;
+  sessionStorage.setItem('sumireOnboarding',JSON.stringify(answers));
+  styleError.textContent='';
+  document.getElementById('workStyle').classList.remove('active');
+  document.getElementById('agendaChoice').classList.add('active');
+});
+document.getElementById('backToStyle').addEventListener('click',()=>{
+  document.getElementById('agendaChoice').classList.remove('active');
+  document.getElementById('workStyle').classList.add('active');
+});
+document.getElementById('showAnswers').addEventListener('click',()=>{
+  const preview=document.getElementById('answersPreview');
+  preview.textContent=JSON.stringify(JSON.parse(sessionStorage.getItem('sumireOnboarding')||'{}'),null,2);
+  preview.classList.toggle('hidden');
+});
+document.getElementById('finishOnboarding').addEventListener('click',()=>{
+  const selected=document.querySelector('input[name="agendaChoice"]:checked');
+  const agendaError=document.getElementById('agendaError');
+  if(!selected){agendaError.textContent='Elige cómo te gustaría comenzar tu agenda.';return}
+  const answers=JSON.parse(sessionStorage.getItem('sumireOnboarding')||'{}');
+  answers.agendaChoice=selected.value;
+  sessionStorage.setItem('sumireOnboarding',JSON.stringify(answers));
+  agendaError.textContent='';
+  document.getElementById('agendaChoice').classList.remove('active');
+  document.getElementById('completion').classList.add('active');
+  document.getElementById('summary').textContent='Tus respuestas se han guardado en este navegador. Más adelante podrás modificar tus preferencias y personalizar tu espacio.';
 });
 </script>
 </body>
