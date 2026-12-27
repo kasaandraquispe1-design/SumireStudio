@@ -99,6 +99,33 @@ select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:1
       <button class="primary" id="continueStatus" type="button">Continuar</button>
     </div>
   </section>
+  <section class="screen" id="modules">
+    <div class="eyebrow">Tu espacio, a tu manera</div>
+    <h2 class="question-title">¿Qué te gustaría tener en tu espacio?</h2>
+    <p class="question-help">Puedes elegir varias opciones. Más adelante podrás agregar o quitar módulos cuando quieras.</p>
+    <div class="choice-list" aria-label="Módulos que desea incluir">
+      <label class="choice"><input type="checkbox" name="modules" value="daily-agenda"><span>Agenda diaria.</span></label>
+      <label class="choice"><input type="checkbox" name="modules" value="weekly-planner"><span>Planificador semanal.</span></label>
+      <label class="choice"><input type="checkbox" name="modules" value="calendar"><span>Calendario mensual y anual.</span></label>
+      <label class="choice"><input type="checkbox" name="modules" value="tasks"><span>Lista de tareas y pendientes.</span></label>
+      <label class="choice"><input type="checkbox" name="modules" value="study"><span>Organizador de estudios.</span></label>
+      <label class="choice"><input type="checkbox" name="modules" value="work-projects"><span>Organizador de trabajo o proyectos.</span></label>
+      <label class="choice"><input type="checkbox" name="modules" value="finances"><span>Control de finanzas y gastos.</span></label>
+      <label class="choice"><input type="checkbox" name="modules" value="shopping"><span>Lista de compras.</span></label>
+      <label class="choice"><input type="checkbox" name="modules" value="diary"><span>Diario personal.</span></label>
+      <label class="choice"><input type="checkbox" name="modules" value="notebooks"><span>Cuadernos para apuntes.</span></label>
+      <label class="choice"><input type="checkbox" name="modules" value="notes"><span>Notas rápidas.</span></label>
+      <label class="choice"><input type="checkbox" name="modules" value="habits"><span>Seguimiento de hábitos y objetivos.</span></label>
+      <label class="choice"><input type="checkbox" name="modules" value="medication-reminders"><span>Recordatorios de medicamentos.</span></label>
+      <label class="choice"><input type="checkbox" name="modules" value="daily-quotes"><span>Frases para tu día a día.</span></label>
+      <label class="choice"><input type="checkbox" name="modules" value="other"><span>Otro.</span></label>
+    </div>
+    <div class="error" id="modulesError" aria-live="polite"></div>
+    <div class="actions split">
+      <button class="secondary" id="backToStatus" type="button">Volver</button>
+      <button class="primary" id="continueModules" type="button">Continuar</button>
+    </div>
+  </section>
 </div>
 <footer class="footer">Qué bueno que estás aquí. Este espacio es tuyo. ✿</footer>
 </main>
@@ -136,7 +163,22 @@ document.getElementById('continueStatus').addEventListener('click',()=>{
   const answers=JSON.parse(sessionStorage.getItem('sumireOnboarding')||'{}');
   answers.workStatus=selected.value;
   sessionStorage.setItem('sumireOnboarding',JSON.stringify(answers));
-  statusError.textContent='¡Gracias! Hemos guardado esta respuesta para personalizar tu espacio.';
+  statusError.textContent='';
+  document.getElementById('workStatus').classList.remove('active');
+  document.getElementById('modules').classList.add('active');
+});
+document.getElementById('backToStatus').addEventListener('click',()=>{
+  document.getElementById('modules').classList.remove('active');
+  document.getElementById('workStatus').classList.add('active');
+});
+document.getElementById('continueModules').addEventListener('click',()=>{
+  const selected=[...document.querySelectorAll('input[name="modules"]:checked')].map(input=>input.value);
+  const modulesError=document.getElementById('modulesError');
+  if(!selected.length){modulesError.textContent='Elige al menos una herramienta para continuar.';return}
+  const answers=JSON.parse(sessionStorage.getItem('sumireOnboarding')||'{}');
+  answers.modules=selected;
+  sessionStorage.setItem('sumireOnboarding',JSON.stringify(answers));
+  modulesError.textContent='¡Perfecto! Hemos guardado las herramientas que te gustaría tener.';
 });
 </script>
 </body>
