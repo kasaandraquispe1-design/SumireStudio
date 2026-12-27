@@ -45,9 +45,18 @@
 <section class="view active" id="view-builder">
 <div class="welcome"><div><div class="eyebrow">Tu agenda, construida contigo</div><h1>Diseñemos tu espacio.</h1><p class="sub">No tienes que elegir una agenda completa. Escoge solo las herramientas que te sirven hoy; podrás cambiarlas después.</p></div></div>
 <div class="panel" style="max-width:760px">
-<div class="eyebrow">1 · Un poco de contexto</div>
-<label for="profileAge">¿En qué rango de edad estás?</label>
+<div class="eyebrow">1 · Para quién diseñaremos este espacio</div>
+<label for="profileUser">¿Quién utilizará principalmente Sumire Digital Space?</label>
+<select class="field" id="profileUser">
+<option value="">Elige una opción</option>
+<option value="self">Para mí</option>
+<option value="child">Para mi hijo o hija</option>
+<option value="other">Para otra persona</option>
+</select>
+<div id="profileAgeGroup" hidden>
+<label for="profileAge" id="profileAgeLabel">¿En qué rango de edad estás?</label>
 <select class="field" id="profileAge"><option value="">Prefiero no decirlo</option><option value="under13">Menos de 13 años</option><option value="13-17">13 a 17 años</option><option value="18-24">18 a 24 años</option><option value="25-34">25 a 34 años</option><option value="35-49">35 a 49 años</option><option value="50plus">50 años o más</option></select>
+</div>
 <label for="profileActivity">Actualmente, ¿qué ocupa más tu tiempo?</label>
 <select class="field" id="profileActivity"><option value="">Elige una opción</option><option>Estudio</option><option>Trabajo</option><option>Estudio y trabajo</option><option>Emprendimiento o proyectos</option><option>Vida personal y hogar</option><option>Otra combinación</option></select>
 <div class="eyebrow" style="margin-top:24px">2 · Elige tus herramientas</div>
@@ -172,8 +181,10 @@ function renderGuide(){let s=guideSteps[guideStep];$('guideProgress').textConten
 $('guideBack').onclick=()=>{guideStep=Math.max(0,guideStep-1);renderGuide()};
 $('guideNext').onclick=()=>{if(guideStep===guideSteps.length-1){guideStep=0;renderGuide();showView('templates')}else{guideStep++;renderGuide()}};
 renderGuide();
-function loadProfile(){const p=state.profile||{};if($('profileAge'))$('profileAge').value=p.age||'';if($('profileActivity'))$('profileActivity').value=p.activity||'';if($('profileStyle'))$('profileStyle').value=p.style||'simple';if($('profilePrint'))$('profilePrint').value=p.print||'both';document.querySelectorAll('#moduleChoices input').forEach(x=>x.checked=(p.modules||['calendar','daily','notes','habits']).includes(x.value))}
-$('saveProfile').onclick=()=>{state.profile={age:$('profileAge').value,activity:$('profileActivity').value,style:$('profileStyle').value,print:$('profilePrint').value,modules:[...document.querySelectorAll('#moduleChoices input:checked')].map(x=>x.value)};save();toast('Tu selección quedó guardada. Puedes modificarla cuando quieras.')};
+function updateProfileAgeQuestion(){const who=$('profileUser').value;const group=$('profileAgeGroup');group.hidden=!who;$('profileAgeLabel').textContent=who==='child'?'¿Qué edad tiene tu hijo o hija?':who==='other'?'¿Qué edad tiene la persona que utilizará el espacio?':'¿En qué rango de edad estás?'}
+$('profileUser').addEventListener('change',updateProfileAgeQuestion);
+function loadProfile(){const p=state.profile||{};$('profileUser').value=p.userType||'';updateProfileAgeQuestion();if($('profileAge'))$('profileAge').value=p.age||'';if($('profileActivity'))$('profileActivity').value=p.activity||'';if($('profileStyle'))$('profileStyle').value=p.style||'simple';if($('profilePrint'))$('profilePrint').value=p.print||'both';document.querySelectorAll('#moduleChoices input').forEach(x=>x.checked=(p.modules||['calendar','daily','notes','habits']).includes(x.value))}
+$('saveProfile').onclick=()=>{const userType=$('profileUser').value;if(!userType){$('profileUser').focus();toast('Indica quién utilizará este espacio');return}state.profile={userType,age:$('profileAge').value,activity:$('profileActivity').value,style:$('profileStyle').value,print:$('profilePrint').value,modules:[...document.querySelectorAll('#moduleChoices input:checked')].map(x=>x.value)};save();toast('Tu selección quedó guardada. Puedes modificarla cuando quieras.')};
 $('mobileMenu').onclick=()=>$('sidebar').classList.toggle('open');
 $('today').textContent=new Intl.DateTimeFormat('es',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
 render();
