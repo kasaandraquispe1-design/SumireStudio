@@ -169,136 +169,67 @@ select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:1
 <footer class="footer">Qué bueno que estás aquí. Este espacio es tuyo. ✿</footer>
 </main>
 <script>
-const welcome=document.getElementById('welcome');
-const questionnaire=document.getElementById('questionnaire');
-const ageArea=document.getElementById('ageArea');
-const ageLabel=document.getElementById('ageLabel');
-const ageRange=document.getElementById('ageRange');
-const error=document.getElementById('error');
-document.getElementById('start').addEventListener('click',()=>{welcome.classList.remove('active');questionnaire.classList.add('active')});
-document.querySelectorAll('input[name="userType"]').forEach(input=>input.addEventListener('change',()=>{
-  const selected=document.querySelector('input[name="userType"]:checked').value;
-  ageArea.classList.remove('hidden');
-  ageLabel.textContent=selected==='parent'?'¿Qué edad tiene tu hijo o hija?':selected==='other'?'¿Qué edad tiene la persona que utilizará el espacio?':'¿En qué rango de edad estás?';
-  error.textContent='';
+const screens=['welcome','questionnaire','workStatus','modules','workStyle','agendaChoice','completion'];
+function show(id){screens.forEach(name=>document.getElementById(name).classList.toggle('active',name===id));}
+function readAnswers(){try{return JSON.parse(sessionStorage.getItem('sumireOnboarding')||'{}')}catch(e){return {}}}
+function saveAnswers(a){sessionStorage.setItem('sumireOnboarding',JSON.stringify(a))}
+function selected(name){return document.querySelector('input[name="'+name+'"]:checked')}
+document.getElementById('start').addEventListener('click',()=>show('questionnaire'));
+document.querySelectorAll('input[name="userType"]').forEach(el=>el.addEventListener('change',()=>{
+ const v=selected('userType').value;document.getElementById('ageArea').classList.remove('hidden');
+ document.getElementById('ageLabel').textContent=v==='parent'?'¿Qué edad tiene tu hijo o hija?':v==='other'?'¿Qué edad tiene la persona que utilizará el espacio?':'¿En qué rango de edad estás?';
+ document.getElementById('error').textContent='';
 }));
 document.getElementById('continue').addEventListener('click',()=>{
-  const selected=document.querySelector('input[name="userType"]:checked');
-  if(!selected){error.textContent='Selecciona una opción para continuar.';return}
-  if(!ageRange.value){error.textContent='Selecciona el rango de edad de quien utilizará el espacio.';ageRange.focus();return}
-  const answers={userType:selected.value,ageRange:ageRange.value};
-  sessionStorage.setItem('sumireOnboarding',JSON.stringify(answers));
-  questionnaire.classList.remove('active');
-  document.getElementById('workStatus').classList.add('active');
+ const u=selected('userType'),age=document.getElementById('ageRange'),err=document.getElementById('error');
+ if(!u){err.textContent='Selecciona una opción para continuar.';return}
+ if(!age.value){err.textContent='Selecciona el rango de edad de quien utilizará el espacio.';age.focus();return}
+ const a=readAnswers();a.userType=u.value;a.ageRange=age.value;saveAnswers(a);show('workStatus');
 });
-document.getElementById('backToFirst').addEventListener('click',()=>{
-  document.getElementById('workStatus').classList.remove('active');
-  questionnaire.classList.add('active');
-});
+document.getElementById('backToFirst').addEventListener('click',()=>show('questionnaire'));
 document.getElementById('continueStatus').addEventListener('click',()=>{
-  const selected=document.querySelector('input[name="workStatus"]:checked');
-  const statusError=document.getElementById('statusError');
-  if(!selected){statusError.textContent='Selecciona la opción que mejor describa tu situación.';return}
-  const answers=JSON.parse(sessionStorage.getItem('sumireOnboarding')||'{}');
-  answers.workStatus=selected.value;
-  sessionStorage.setItem('sumireOnboarding',JSON.stringify(answers));
-  statusError.textContent='';
-  document.getElementById('workStatus').classList.remove('active');
-  document.getElementById('modules').classList.add('active');
+ const v=selected('workStatus');if(!v){document.getElementById('statusError').textContent='Selecciona una opción para continuar.';return}
+ const a=readAnswers();a.workStatus=v.value;saveAnswers(a);show('modules');
 });
-document.getElementById('backToStatus').addEventListener('click',()=>{
-  document.getElementById('modules').classList.remove('active');
-  document.getElementById('workStatus').classList.add('active');
-});
+document.getElementById('backToStatus').addEventListener('click',()=>show('workStatus'));
 document.getElementById('continueModules').addEventListener('click',()=>{
-  const selected=[...document.querySelectorAll('input[name="modules"]:checked')].map(input=>input.value);
-  const modulesError=document.getElementById('modulesError');
-  if(!selected.length){modulesError.textContent='Elige al menos una herramienta para continuar.';return}
-  const answers=JSON.parse(sessionStorage.getItem('sumireOnboarding')||'{}');
-  answers.modules=selected;
-  sessionStorage.setItem('sumireOnboarding',JSON.stringify(answers));
-  modulesError.textContent='';
-  document.getElementById('modules').classList.remove('active');
-  document.getElementById('workStyle').classList.add('active');
+ const v=[...document.querySelectorAll('input[name="modules"]:checked')].map(x=>x.value);
+ if(!v.length){document.getElementById('modulesError').textContent='Elige al menos una herramienta para continuar.';return}
+ const a=readAnswers();a.modules=v;saveAnswers(a);show('workStyle');
 });
-document.getElementById('backToModules').addEventListener('click',()=>{
-  document.getElementById('workStyle').classList.remove('active');
-  document.getElementById('modules').classList.add('active');
-});
+document.getElementById('backToModules').addEventListener('click',()=>show('modules'));
 document.getElementById('continueStyle').addEventListener('click',()=>{
-  const selected=document.querySelector('input[name="workStyle"]:checked');
-  const styleError=document.getElementById('styleError');
-  if(!selected){styleError.textContent='Selecciona la forma que mejor se adapte a ti.';return}
-  const answers=JSON.parse(sessionStorage.getItem('sumireOnboarding')||'{}');
-  answers.workStyle=selected.value;
-  sessionStorage.setItem('sumireOnboarding',JSON.stringify(answers));
-  styleError.textContent='';
-  document.getElementById('workStyle').classList.remove('active');
-  document.getElementById('agendaChoice').classList.add('active');
+ const v=selected('workStyle');if(!v){document.getElementById('styleError').textContent='Selecciona una opción para continuar.';return}
+ const a=readAnswers();a.workStyle=v.value;saveAnswers(a);show('agendaChoice');
 });
-document.getElementById('backToStyle').addEventListener('click',()=>{
-  document.getElementById('agendaChoice').classList.remove('active');
-  document.getElementById('workStyle').classList.add('active');
-});
-const answerLabels={
-  userType:{self:'Para mí; yo utilizaré este espacio.',parent:'Para mi hijo o hija.',other:'Para otra persona.'},
-  ageRange:{under6:'Menos de 6 años','6-11':'De 6 a 11 años','12-17':'De 12 a 17 años','18-24':'De 18 a 24 años','25-34':'De 25 a 34 años','35-44':'De 35 a 44 años',45plus:'45 años o más'},
-  workStatus:{study:'Estudio.',work:'Trabajo.','study-work':'Estudio y trabajo.',business:'Tengo un emprendimiento o negocio.','home-personal':'Me dedico principalmente a mi hogar y asuntos personales.',other:'Otra situación.'},
-  workStyle:{lists:'Prefiero trabajar con listas sencillas y prácticas.',visual:'Prefiero una organización visual, dinámica e interactiva.',mixed:'Me gusta combinar ambas formas.',later:'Prefiero decidirlo más adelante y modificarlo según mis necesidades.'},
-  agendaChoice:{'from-scratch':'Crear mi propia agenda desde cero.','template':'Utilizar una plantilla ya preparada.','customize-template':'Partir de una plantilla y modificarla a mi gusto.',later:'Prefiero explorar las opciones más adelante.'}
+document.getElementById('backToStyle').addEventListener('click',()=>show('workStyle'));
+const labels={
+ userType:{self:'Para mí; yo utilizaré este espacio.',parent:'Para mi hijo o hija.',other:'Para otra persona.'},
+ ageRange:{under6:'Menos de 6 años','6-11':'De 6 a 11 años','12-17':'De 12 a 17 años','18-24':'De 18 a 24 años','25-34':'De 25 a 34 años','35-44':'De 35 a 44 años','45plus':'45 años o más'},
+ workStatus:{study:'Estudio.',work:'Trabajo.','study-work':'Estudio y trabajo.',business:'Tengo un emprendimiento o negocio.','home-personal':'Me dedico principalmente a mi hogar y asuntos personales.',other:'Otra situación.'},
+ workStyle:{lists:'Listas sencillas y prácticas.',visual:'Organización visual, dinámica e interactiva.',mixed:'Combinar ambas formas.',later:'Decidirlo más adelante y modificarlo según mis necesidades.'},
+ agendaChoice:{'from-scratch':'Crear mi propia agenda desde cero.',template:'Utilizar una plantilla ya preparada.','customize-template':'Partir de una plantilla y modificarla a mi gusto.',later:'Explorar las opciones más adelante.'}
 };
-const moduleLabels={
-  'daily-agenda':'Agenda diaria','weekly-planner':'Planificador semanal',calendar:'Calendario mensual y anual',tasks:'Lista de tareas y pendientes',study:'Organizador de estudios','work-projects':'Organizador de trabajo o proyectos',finances:'Control de finanzas y gastos',shopping:'Lista de compras',diary:'Diario personal',notebooks:'Cuadernos para apuntes',notes:'Notas rápidas',habits:'Seguimiento de hábitos y objetivos','medication-reminders':'Recordatorios de medicamentos','daily-quotes':'Frases para tu día a día',other:'Otra herramienta'
-};
-function addAnswerGroup(container,title,value){
-  if(!value)return;
-  const group=document.createElement('section');
-  group.className='answer-group';
-  const heading=document.createElement('h3');
-  heading.textContent=title;
-  const text=document.createElement('p');
-  text.textContent=value;
-  group.append(heading,text);
-  container.append(group);
+const moduleNames={'daily-agenda':'Agenda diaria','weekly-planner':'Planificador semanal',calendar:'Calendario mensual y anual',tasks:'Lista de tareas y pendientes',study:'Organizador de estudios','work-projects':'Organizador de trabajo o proyectos',finances:'Control de finanzas y gastos',shopping:'Lista de compras',diary:'Diario personal',notebooks:'Cuadernos para apuntes',notes:'Notas rápidas',habits:'Seguimiento de hábitos y objetivos','medication-reminders':'Recordatorios de medicamentos','daily-quotes':'Frases para tu día a día',other:'Otra herramienta'};
+function group(root,title,content){const box=document.createElement('section');box.className='answer-group';const h=document.createElement('h3');h.textContent=title;const p=document.createElement('p');p.textContent=content;box.append(h,p);root.append(box)}
+function renderSummary(){
+ const a=readAnswers(),root=document.getElementById('answersPreview');root.replaceChildren();
+ group(root,'¿Para quién es este espacio?',labels.userType[a.userType]||'Sin respuesta');
+ group(root,'Edad',labels.ageRange[a.ageRange]||'Sin respuesta');
+ group(root,'Situación actual',labels.workStatus[a.workStatus]||'Sin respuesta');
+ const box=document.createElement('section');box.className='answer-group';const h=document.createElement('h3');h.textContent='Herramientas que te gustaría tener';const ul=document.createElement('ul');
+ (a.modules||[]).forEach(v=>{const li=document.createElement('li');li.textContent=moduleNames[v]||'Otra herramienta';ul.append(li)});box.append(h,ul);root.append(box);
+ group(root,'Tu forma de organizarte',labels.workStyle[a.workStyle]||'Sin respuesta');
+ group(root,'Cómo quieres crear tu agenda',labels.agendaChoice[a.agendaChoice]||'Sin respuesta');
 }
 document.getElementById('showAnswers').addEventListener('click',()=>{
-  const preview=document.getElementById('answersPreview');
-  const answers=JSON.parse(sessionStorage.getItem('sumireOnboarding')||'{}');
-  preview.replaceChildren();
-  addAnswerGroup(preview,'¿Para quién es este espacio?',answerLabels.userType[answers.userType]);
-  addAnswerGroup(preview,'Edad',answerLabels.ageRange[answers.ageRange]);
-  addAnswerGroup(preview,'Situación actual',answerLabels.workStatus[answers.workStatus]);
-  if(Array.isArray(answers.modules)&&answers.modules.length){
-    const group=document.createElement('section');
-    group.className='answer-group';
-    const heading=document.createElement('h3');
-    heading.textContent='Herramientas que te gustaría tener';
-    const list=document.createElement('ul');
-    answers.modules.forEach(value=>{
-      const item=document.createElement('li');
-      item.textContent=moduleLabels[value]||'Otra herramienta';
-      list.append(item);
-    });
-    group.append(heading,list);
-    preview.append(group);
-  }
-  addAnswerGroup(preview,'Tu forma de organizarte',answerLabels.workStyle[answers.workStyle]);
-  addAnswerGroup(preview,'Cómo quieres crear tu agenda',answerLabels.agendaChoice[answers.agendaChoice]);
-  preview.classList.toggle('hidden');
-  document.getElementById('showAnswers').textContent=preview.classList.contains('hidden')?'Ver mis respuestas':'Ocultar mis respuestas';
+ const root=document.getElementById('answersPreview');if(root.classList.contains('hidden')){renderSummary();root.classList.remove('hidden');document.getElementById('showAnswers').textContent='Ocultar mis respuestas'}else{root.classList.add('hidden');document.getElementById('showAnswers').textContent='Ver mis respuestas'}
 });
 document.getElementById('finishOnboarding').addEventListener('click',()=>{
-  const selected=document.querySelector('input[name="agendaChoice"]:checked');
-  const agendaError=document.getElementById('agendaError');
-  if(!selected){agendaError.textContent='Elige cómo te gustaría comenzar tu agenda.';return}
-  const answers=JSON.parse(sessionStorage.getItem('sumireOnboarding')||'{}');
-  answers.agendaChoice=selected.value;
-  sessionStorage.setItem('sumireOnboarding',JSON.stringify(answers));
-  agendaError.textContent='';
-  document.getElementById('agendaChoice').classList.remove('active');
-  document.getElementById('completion').classList.add('active');
-  document.getElementById('summary').textContent='Tus respuestas se han guardado en este navegador. Más adelante podrás modificar tus preferencias y personalizar tu espacio.';
+ const v=selected('agendaChoice');if(!v){document.getElementById('agendaError').textContent='Elige cómo te gustaría comenzar tu agenda.';return}
+ const a=readAnswers();a.agendaChoice=v.value;saveAnswers(a);show('completion');
 });
+
 </script>
 </body>
 </html>
