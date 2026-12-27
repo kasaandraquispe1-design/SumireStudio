@@ -38,7 +38,7 @@ button{font:600 13px 'DM Sans',sans-serif;cursor:pointer}
 select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink);font:13px 'DM Sans',sans-serif;outline-color:#b99ac8}
 .hidden{display:none}
 .error{color:#a34f68;font-size:12px;text-align:center;min-height:18px;margin-top:12px}
-.footer{text-align:center;color:#9a919f;font-size:11px;margin-top:20px}
+.answer-summary{display:grid;gap:12px;margin-top:24px}.answer-group{padding:16px 18px;background:#fcf9fd;border:1px solid var(--line);border-radius:15px}.answer-group h3{margin:0 0 7px;color:var(--purple-dark);font-size:11px;letter-spacing:.08em;text-transform:uppercase}.answer-group p{margin:0;color:var(--ink);font-size:13px;line-height:1.7}.answer-group ul{margin:0;padding-left:18px;color:var(--ink);font-size:13px;line-height:1.8}.footer{text-align:center;color:#9a919f;font-size:11px;margin-top:20px}
 @media(max-width:480px){body{padding:16px}.panel{border-radius:21px}.brand{margin-bottom:18px}}
 </style>
 </head>
@@ -163,7 +163,7 @@ select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:1
     <h2 class="question-title">¡Gracias por contarnos sobre ti!</h2>
     <p class="intro" id="summary">Tus respuestas nos ayudarán a preparar un espacio que puedas adaptar a tu manera.</p>
     <div class="actions"><button class="primary" type="button" id="showAnswers">Ver mis respuestas</button></div>
-    <pre id="answersPreview" class="hidden" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#faf7fb;border:1px solid var(--line);border-radius:12px;padding:14px;font:12px 'DM Sans',sans-serif;color:var(--muted)"></pre>
+    <div id="answersPreview" class="answer-summary hidden" aria-live="polite"></div>
   </section>
 </div>
 <footer class="footer">Qué bueno que estás aquí. Este espacio es tuyo. ✿</footer>
@@ -240,10 +240,52 @@ document.getElementById('backToStyle').addEventListener('click',()=>{
   document.getElementById('agendaChoice').classList.remove('active');
   document.getElementById('workStyle').classList.add('active');
 });
+const answerLabels={
+  userType:{self:'Para mí; yo utilizaré este espacio.',parent:'Para mi hijo o hija.',other:'Para otra persona.'},
+  ageRange:{under6:'Menos de 6 años','6-11':'De 6 a 11 años','12-17':'De 12 a 17 años','18-24':'De 18 a 24 años','25-34':'De 25 a 34 años','35-44':'De 35 a 44 años',45plus:'45 años o más'},
+  workStatus:{study:'Estudio.',work:'Trabajo.','study-work':'Estudio y trabajo.',business:'Tengo un emprendimiento o negocio.','home-personal':'Me dedico principalmente a mi hogar y asuntos personales.',other:'Otra situación.'},
+  workStyle:{lists:'Prefiero trabajar con listas sencillas y prácticas.',visual:'Prefiero una organización visual, dinámica e interactiva.',mixed:'Me gusta combinar ambas formas.',later:'Prefiero decidirlo más adelante y modificarlo según mis necesidades.'},
+  agendaChoice:{'from-scratch':'Crear mi propia agenda desde cero.','template':'Utilizar una plantilla ya preparada.','customize-template':'Partir de una plantilla y modificarla a mi gusto.',later:'Prefiero explorar las opciones más adelante.'}
+};
+const moduleLabels={
+  'daily-agenda':'Agenda diaria','weekly-planner':'Planificador semanal',calendar:'Calendario mensual y anual',tasks:'Lista de tareas y pendientes',study:'Organizador de estudios','work-projects':'Organizador de trabajo o proyectos',finances:'Control de finanzas y gastos',shopping:'Lista de compras',diary:'Diario personal',notebooks:'Cuadernos para apuntes',notes:'Notas rápidas',habits:'Seguimiento de hábitos y objetivos','medication-reminders':'Recordatorios de medicamentos','daily-quotes':'Frases para tu día a día',other:'Otra herramienta'
+};
+function addAnswerGroup(container,title,value){
+  if(!value)return;
+  const group=document.createElement('section');
+  group.className='answer-group';
+  const heading=document.createElement('h3');
+  heading.textContent=title;
+  const text=document.createElement('p');
+  text.textContent=value;
+  group.append(heading,text);
+  container.append(group);
+}
 document.getElementById('showAnswers').addEventListener('click',()=>{
   const preview=document.getElementById('answersPreview');
-  preview.textContent=JSON.stringify(JSON.parse(sessionStorage.getItem('sumireOnboarding')||'{}'),null,2);
+  const answers=JSON.parse(sessionStorage.getItem('sumireOnboarding')||'{}');
+  preview.replaceChildren();
+  addAnswerGroup(preview,'¿Para quién es este espacio?',answerLabels.userType[answers.userType]);
+  addAnswerGroup(preview,'Edad',answerLabels.ageRange[answers.ageRange]);
+  addAnswerGroup(preview,'Situación actual',answerLabels.workStatus[answers.workStatus]);
+  if(Array.isArray(answers.modules)&&answers.modules.length){
+    const group=document.createElement('section');
+    group.className='answer-group';
+    const heading=document.createElement('h3');
+    heading.textContent='Herramientas que te gustaría tener';
+    const list=document.createElement('ul');
+    answers.modules.forEach(value=>{
+      const item=document.createElement('li');
+      item.textContent=moduleLabels[value]||'Otra herramienta';
+      list.append(item);
+    });
+    group.append(heading,list);
+    preview.append(group);
+  }
+  addAnswerGroup(preview,'Tu forma de organizarte',answerLabels.workStyle[answers.workStyle]);
+  addAnswerGroup(preview,'Cómo quieres crear tu agenda',answerLabels.agendaChoice[answers.agendaChoice]);
   preview.classList.toggle('hidden');
+  document.getElementById('showAnswers').textContent=preview.classList.contains('hidden')?'Ver mis respuestas':'Ocultar mis respuestas';
 });
 document.getElementById('finishOnboarding').addEventListener('click',()=>{
   const selected=document.querySelector('input[name="agendaChoice"]:checked');
