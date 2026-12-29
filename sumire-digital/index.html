@@ -455,10 +455,12 @@ function openPersonalSpace(){
  const next=document.getElementById('nextStep');
  const profile=document.getElementById('profileChip');
  if(profile) profile.textContent='Perfil · '+(a.ageRange||'Personalizado');
+ const customizeButton=document.getElementById('toggleModules');
+ if(customizeButton) customizeButton.hidden=a.ageRange==='under6';
  show('nextStep');
  document.body.classList.add('dashboard-mode');
  renderDashboard();
- renderModuleToggles();
+ if(a.ageRange!=='under6') renderModuleToggles();
 }
 document.getElementById('finishOnboarding').addEventListener('click',()=>{
  const v=selected('agendaChoice');
