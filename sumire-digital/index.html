@@ -473,15 +473,15 @@ function renderDashboard(){
  } else if(entries.length){
   entries.forEach(([id,label])=>{const card=document.createElement('article');card.className='dash-card';const h=document.createElement('h3');h.textContent=label;const p=document.createElement('p');p.textContent='Esta sección formará parte de tu agenda personal. Podrás organizarla y adaptarla a tus necesidades.';card.append(h,p);content.append(card)});
  } else {const p=document.createElement('p');p.className='dashboard-subtitle';p.textContent='Todavía no has activado herramientas en esta sección. Puedes agregarlas desde Personalizar mi espacio.';content.append(p)}
- document.getElementById('openAccount').addEventListener('click',()=>show('accountAccess'));
-document.getElementById('backToDashboard').addEventListener('click',()=>show('nextStep'));
-document.querySelectorAll('.view-switch button').forEach(button=>button.addEventListener('click',()=>{activeTimeView=button.dataset.view;renderDashboard()}));
-document.getElementById('printAgenda').addEventListener('click',()=>window.print());
 document.querySelectorAll('.dashboard-nav button').forEach(b=>b.classList.toggle('active',b.dataset.category===activeCategory));
  document.querySelectorAll('.view-switch button').forEach(b=>b.classList.toggle('active',b.dataset.view===activeTimeView));
  document.getElementById('timeToolbar').classList.toggle('hidden',activeCategory!=='time');
  document.getElementById('profileChip').textContent='Perfil · '+(a.ageRange||'Personalizado').replace('under6','Menos de 6 años').replace('45plus','45+ años');
 }
+document.getElementById('openAccount').addEventListener('click',()=>show('accountAccess'));
+document.getElementById('backToDashboard').addEventListener('click',()=>{show('nextStep');document.body.classList.add('dashboard-mode')});
+document.querySelectorAll('.view-switch button').forEach(button=>button.addEventListener('click',()=>{activeTimeView=button.dataset.view;renderDashboard()}));
+document.getElementById('printAgenda').addEventListener('click',()=>window.print());
 function renderModuleToggles(){
  const wrap=document.getElementById('moduleToggles');wrap.replaceChildren();
  const a=currentAnswers();const chosen=new Set(a.modules||[]);
