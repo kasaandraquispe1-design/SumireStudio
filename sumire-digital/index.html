@@ -605,8 +605,11 @@ function renderChildDashboard(content,a){
   content.append(hero);
   const intro=document.createElement('p');intro.className='dashboard-subtitle';intro.textContent='Un espacio compartido para que los adultos acompañen y los pequeños descubran sus actividades.';content.append(intro);
   const tiles=document.createElement('div');tiles.className='child-grid';
-  [['🌞','Mi día','Actividades y momentos de la jornada.'],['💉','Mis vacunas','Tarjeta privada administrada por el adulto.'],['🌱','Mi crecimiento','Fechas y mediciones registradas por la familia.'],['📸','Mis recuerdos','Fotos y momentos especiales.']].forEach(([icon,title,desc])=>{const el=document.createElement('article');el.className='child-tile';el.innerHTML='<div class="tile-icon">'+icon+'</div><h3>'+title+'</h3><p>'+desc+'</p>';tiles.append(el)});
+  [['🌞','Mi día','Actividades y momentos de la jornada.','child-day'],['💉','Mis vacunas','Tarjeta privada administrada por el adulto.','child-health'],['🌱','Mi crecimiento','Fechas y mediciones registradas por la familia.','child-health'],['📸','Mis recuerdos','Fotos y momentos especiales.','child-memories']].forEach(([icon,title,desc,category])=>{const el=document.createElement('button');el.type='button';el.className='child-tile';el.style.textAlign='left';el.style.cursor='pointer';el.innerHTML='<div class="tile-icon">'+icon+'</div><h3>'+title+'</h3><p>'+desc+'</p><span style="display:inline-block;margin-top:12px;color:#80639a;font-size:11px;font-weight:600">Abrir sección →</span>';el.addEventListener('click',()=>{activeCategory=category;renderDashboard()});tiles.append(el)});
   content.append(tiles);
+  const actions=document.createElement('div');actions.className='child-note';actions.innerHTML='<strong>¿Qué hacemos hoy?</strong><p style="margin:7px 0 10px">Agrega una actividad, prepara una rutina o revisa las plantillas.</p>';
+  [['＋ Agregar actividad','child-day'],['Organizar rutinas','child-routines'],['Ver plantillas','templates']].forEach(([label,category])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='margin:5px 6px 0 0;border:1px solid #d9c9e2;background:#f8f3fb;color:#59466b;border-radius:20px;padding:9px 13px;cursor:pointer';b.addEventListener('click',()=>{activeCategory=category;renderDashboard()});actions.append(b)});
+  content.append(actions);
  }else if(activeCategory==='child-day'){
   renderChildAgenda(content);
  }else if(activeCategory==='child-routines'){
