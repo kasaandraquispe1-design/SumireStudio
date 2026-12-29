@@ -622,11 +622,13 @@ function renderChildDashboard(content,a){
    const wrap=document.createElement('span');wrap.style.flex='1';const strong=document.createElement('strong');strong.textContent=age+' · '+name+' — '+dose;
    const checkLabel=document.createElement('label');checkLabel.style.cssText='display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12px';
    const check=document.createElement('input');check.type='checkbox';check.checked=!!record.applied;const checkText=document.createElement('span');checkText.textContent='Vacuna aplicada';checkLabel.append(check,checkText);
-   const fields=document.createElement('div');fields.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:8px';
-   const date=document.createElement('input');date.type='date';date.value=record.date||'';date.setAttribute('aria-label','Fecha de aplicación '+name);date.style.cssText='min-width:0;padding:8px;border:1px solid #e9e0ed;border-radius:8px;font:12px DM Sans,sans-serif';
-   const time=document.createElement('input');time.type='time';time.value=record.time||'';time.setAttribute('aria-label','Hora de aplicación '+name);time.style.cssText=date.style.cssText;
-   const doctor=document.createElement('input');doctor.type='text';doctor.placeholder='Nombre del médico/a (opcional)';doctor.value=record.doctor||'';doctor.setAttribute('list','sumire-vaccine-doctors');doctor.maxLength=100;doctor.style.cssText=date.style.cssText;
-   const dl=document.createElement('datalist');dl.id='sumire-vaccine-doctors';doctorNames.forEach(n=>{const o=document.createElement('option');o.value=n;dl.append(o)});
+   const fields=document.createElement('div');fields.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-top:12px;width:100%;box-sizing:border-box';
+   const fieldStyle='display:block;width:100%;min-width:0;height:42px;box-sizing:border-box;padding:9px 11px;border:1px solid #dcd2e3;border-radius:10px;background:#fff;color:#403747;font:13px Arial,sans-serif;appearance:auto';
+   const makeField=(caption,type,value,placeholder)=>{const box=document.createElement('label');box.style.cssText='display:block;min-width:0;color:#62566b;font-size:12px;font-weight:600';const label=document.createElement('span');label.textContent=caption;label.style.cssText='display:block;margin-bottom:5px';const input=document.createElement('input');input.type=type;input.value=value||'';input.style.cssText=fieldStyle;input.setAttribute('aria-label',caption+' de '+name);if(placeholder)input.placeholder=placeholder;box.append(label,input);fields.append(box);return input};
+   const date=makeField('Fecha de aplicación','date',record.date,'');
+   const time=makeField('Hora de aplicación','time',record.time,'');
+   const doctor=makeField('Profesional de salud (opcional)','text',record.doctor,'Nombre del médico/a o enfermero/a');
+   const dl=document.createElement('datalist');dl.id='sumire-vaccine-doctors-'+i;doctor.setAttribute('list',dl.id);doctorNames.forEach(n=>{const o=document.createElement('option');o.value=n;dl.append(o)});
    const save=()=>{records[key]={...record,applied:check.checked,date:date.value,time:time.value,doctor:doctor.value.trim()};localStorage.setItem(storageKey,JSON.stringify(records))};
    check.onchange=()=>{if(check.checked&&(!date.value||!time.value)){check.checked=false;alert('Antes de marcarla como aplicada, registra la fecha y la hora. El nombre del profesional es opcional.');return}save();record.applied=check.checked};
    [date,time,doctor].forEach(input=>input.addEventListener('change',()=>{if(check.checked&&(!date.value||!time.value)){check.checked=false;alert('Completa fecha y hora para mantener la dosis marcada como aplicada.')}save()}));
