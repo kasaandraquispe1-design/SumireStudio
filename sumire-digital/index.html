@@ -123,6 +123,24 @@ body.dashboard-mode .footer{margin:0;padding:18px;background:#fff}
 .account-note{background:#f8f4fa;border-radius:12px;padding:13px;font-size:12px!important}
 @media(max-width:560px){.agenda-mini{align-items:flex-start;flex-direction:column}.cover-control{width:100%}}
 
+
+.task-form{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;align-items:end;margin-top:14px}
+.task-field{display:grid;gap:5px;font-size:11px;color:var(--muted)}
+.task-field input,.task-field select{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:12px 'DM Sans',sans-serif}
+.task-add{border:0;border-radius:9px;background:var(--purple);color:#fff;padding:11px 14px;white-space:nowrap}
+.task-list{display:grid;gap:8px;margin-top:14px}
+.task-item{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #f0ebf2;border-radius:10px;background:#fff}
+.task-item input{accent-color:var(--purple)}
+.task-item.done .task-name{text-decoration:line-through;color:#aaa}
+.task-name{flex:1;font-size:12px}
+.task-meta{font-size:10px;color:var(--muted);white-space:nowrap}
+.task-priority{font-size:10px;border-radius:20px;padding:4px 7px;background:#f5f0f7;color:var(--purple-dark)}
+.task-empty{font-size:12px;color:var(--muted);padding:12px 0}
+.day.has-tasks{box-shadow:inset 0 -3px #c9b5d4;cursor:pointer}
+.week-cell{cursor:pointer}
+@media(max-width:850px){.task-form{grid-template-columns:repeat(2,minmax(0,1fr))}.task-add{grid-column:1/-1}}
+@media(max-width:480px){.task-form{grid-template-columns:1fr 1fr}.task-field:first-child{grid-column:1/-1}}
+
 /* Layout amplio: agenda protagonista y hábitos esenciales en una columna lateral */
 .dashboard-layout{display:grid;grid-template-columns:minmax(0,1fr) 255px;gap:22px;align-items:start}
 .dashboard-content{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
@@ -389,35 +407,59 @@ let activeCategory='time';
 let activeTimeView='month';
 let displayedDate=new Date();
 function currentAnswers(){return readAnswers()}
+function localDateKey(date){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,'0'),d=String(date.getDate()).padStart(2,'0');return y+'-'+m+'-'+d}
+function readAgendaItems(){try{return JSON.parse(localStorage.getItem('sumireAgendaItems')||'[]')}catch(e){return []}}
+function saveAgendaItems(items){localStorage.setItem('sumireAgendaItems',JSON.stringify(items))}
 function renderTimeView(content){
  const year=displayedDate.getFullYear(),month=displayedDate.getMonth(),today=new Date();
  const monthName=displayedDate.toLocaleDateString('es-ES',{month:'long',year:'numeric'});
  const card=document.createElement('article');card.className='dash-card';
  const heading=document.createElement('div');heading.className='calendar-heading';
  const prev=document.createElement('button');prev.type='button';prev.textContent='‹';prev.setAttribute('aria-label','Periodo anterior');
- const title=document.createElement('strong');title.textContent=activeTimeView==='day'?displayedDate.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):activeTimeView==='week'?'Semana de '+displayedDate.toLocaleDateString('es-ES',{day:'numeric',month:'short'}):monthName;
+ const title=document.createElement('strong');title.textContent=activeTimeView==='day'?displayedDate.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):activeTimeView==='week'?'Semana del '+displayedDate.toLocaleDateString('es-ES',{day:'numeric',month:'short'}):monthName;
  const next=document.createElement('button');next.type='button';next.textContent='›';next.setAttribute('aria-label','Periodo siguiente');
  prev.addEventListener('click',()=>{if(activeTimeView==='day')displayedDate.setDate(displayedDate.getDate()-1);else if(activeTimeView==='week')displayedDate.setDate(displayedDate.getDate()-7);else displayedDate.setMonth(displayedDate.getMonth()-1);renderDashboard()});
  next.addEventListener('click',()=>{if(activeTimeView==='day')displayedDate.setDate(displayedDate.getDate()+1);else if(activeTimeView==='week')displayedDate.setDate(displayedDate.getDate()+7);else displayedDate.setMonth(displayedDate.getMonth()+1);renderDashboard()});
  heading.append(prev,title,next);card.append(heading);
+ const items=readAgendaItems();
  if(activeTimeView==='month'){
   const grid=document.createElement('div');grid.className='month-grid';
   ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].forEach(d=>{const el=document.createElement('div');el.className='weekday';el.textContent=d;grid.append(el)});
   const first=new Date(year,month,1),offset=(first.getDay()+6)%7,days=new Date(year,month+1,0).getDate(),prevDays=new Date(year,month,0).getDate();
   for(let i=0;i<42;i++){let num,cellMonth=month,cellYear=year,muted=false;if(i<offset){num=prevDays-offset+i+1;muted=true;if(month===0)cellYear--;cellMonth=(month+11)%12}else if(i>=offset+days){num=i-offset-days+1;muted=true;if(month===11)cellYear++;cellMonth=(month+1)%12}else num=i-offset+1;
-   const d=document.createElement('div');d.className='day'+(muted?' muted':'')+(!muted&&num===today.getDate()&&month===today.getMonth()&&year===today.getFullYear()?' today':'');d.textContent=num;grid.append(d)}
+   const cellDate=new Date(cellYear,cellMonth,num),key=localDateKey(cellDate),has=items.some(x=>x.date===key&&!x.done);
+   const d=document.createElement('button');d.type='button';d.className='day'+(muted?' muted':'')+(has?' has-tasks':'')+(!muted&&num===today.getDate()&&month===today.getMonth()&&year===today.getFullYear()?' today':'');d.textContent=num;d.addEventListener('click',()=>{displayedDate=cellDate;activeTimeView='day';renderDashboard()});grid.append(d)}
   card.append(grid);
  }else if(activeTimeView==='week'){
   const grid=document.createElement('div');grid.className='week-grid';
   const monday=new Date(displayedDate);monday.setDate(monday.getDate()-(monday.getDay()+6)%7);
-  ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].forEach((name,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);const cell=document.createElement('div');cell.className='week-cell';const strong=document.createElement('strong');strong.textContent=name+' '+d.getDate();const span=document.createElement('span');span.textContent='Sin actividades';cell.append(strong,span);grid.append(cell)});
+  ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].forEach((name,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);const cell=document.createElement('button');cell.type='button';cell.className='week-cell';const strong=document.createElement('strong');strong.textContent=name+' '+d.getDate();const span=document.createElement('span');const count=items.filter(x=>x.date===localDateKey(d)&&!x.done).length;span.textContent=count?count+' actividad(es)':'Sin actividades';cell.append(strong,span);cell.addEventListener('click',()=>{displayedDate=d;activeTimeView='day';renderDashboard()});grid.append(cell)});
   card.append(grid);
  }else{
   const plan=document.createElement('div');plan.className='day-plan';
-  ['Mañana','Tarde','Noche'].forEach(period=>{const line=document.createElement('div');line.className='plan-line';const time=document.createElement('strong');time.textContent=period;const desc=document.createElement('span');desc.textContent='Espacio disponible para organizar tus actividades';line.append(time,desc);plan.append(line)});
+  ['Mañana','Tarde','Noche'].forEach(period=>{const line=document.createElement('div');line.className='plan-line';const time=document.createElement('strong');time.textContent=period;const desc=document.createElement('span');desc.textContent='Puedes añadir actividades para este momento del día';line.append(time,desc);plan.append(line)});
   card.append(plan);
  }
  content.append(card);
+ const taskCard=document.createElement('article');taskCard.className='dash-card';
+ const taskTitle=document.createElement('h3');taskTitle.textContent=activeTimeView==='day'?'Actividades de este día':'Tus actividades';taskCard.append(taskTitle);
+ const form=document.createElement('form');form.className='task-form';
+ const fields=[
+  ['Actividad','text','title','Ej. Estudiar, reunión, compras'],
+  ['Fecha','date','date',localDateKey(displayedDate)],
+  ['Hora','time','time',''],
+  ['Prioridad','select','priority','']
+ ];
+ fields.forEach(([label,type,name,placeholder])=>{const wrap=document.createElement('label');wrap.className='task-field';wrap.append(document.createTextNode(label));let input;if(type==='select'){input=document.createElement('select');[['normal','Normal'],['high','Alta'],['low','Baja']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;input.append(o)})}else{input=document.createElement('input');input.type=type;input.placeholder=placeholder;if(name==='date')input.value=placeholder}input.name=name;if(name==='title')input.required=true;wrap.append(input);form.append(wrap)});
+ const add=document.createElement('button');add.type='submit';add.className='task-add';add.textContent='Añadir';form.append(add);
+ form.addEventListener('submit',e=>{e.preventDefault();const data=new FormData(form);const title=String(data.get('title')||'').trim();if(!title)return;const all=readAgendaItems();all.push({id:String(Date.now())+'-'+Math.random().toString(36).slice(2,7),title,date:String(data.get('date')||localDateKey(displayedDate)),time:String(data.get('time')||''),priority:String(data.get('priority')||'normal'),done:false});saveAgendaItems(all);renderDashboard()});
+ taskCard.append(form);
+ const list=document.createElement('div');list.className='task-list';
+ const selectedDate=localDateKey(displayedDate);
+ const visible=items.filter(x=>activeTimeView==='day'?x.date===selectedDate:activeTimeView==='week'?(()=>{const monday=new Date(displayedDate);monday.setDate(monday.getDate()-(monday.getDay()+6)%7);const sunday=new Date(monday);sunday.setDate(monday.getDate()+6);return x.date>=localDateKey(monday)&&x.date<=localDateKey(sunday)})():x.date.startsWith(year+'-'+String(month+1).padStart(2,'0'))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ if(!visible.length){const empty=document.createElement('p');empty.className='task-empty';empty.textContent='Todavía no hay actividades aquí. Añade la primera cuando quieras.';list.append(empty)}
+ visible.forEach(item=>{const row=document.createElement('div');row.className='task-item'+(item.done?' done':'');const check=document.createElement('input');check.type='checkbox';check.checked=!!item.done;check.setAttribute('aria-label','Marcar como completada');check.addEventListener('change',()=>{const all=readAgendaItems();const found=all.find(x=>x.id===item.id);if(found)found.done=check.checked;saveAgendaItems(all);renderDashboard()});const name=document.createElement('span');name.className='task-name';name.textContent=item.title;const meta=document.createElement('span');meta.className='task-meta';meta.textContent=(item.date===selectedDate?'':new Date(item.date+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'})+' · ')+(item.time||'Sin hora');const priority=document.createElement('span');priority.className='task-priority';priority.textContent=item.priority==='high'?'Alta':item.priority==='low'?'Baja':'Normal';const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent='×';del.setAttribute('aria-label','Eliminar actividad');del.addEventListener('click',()=>{saveAgendaItems(readAgendaItems().filter(x=>x.id!==item.id));renderDashboard()});row.append(check,name,meta,priority,del);list.append(row)});
+ taskCard.append(list);content.append(taskCard);
 }
 function renderDashboard(){
  const a=currentAnswers();
