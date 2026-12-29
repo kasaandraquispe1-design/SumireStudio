@@ -106,6 +106,22 @@ body.dashboard-mode .footer{margin:0;padding:18px;background:#fff}
  .dashboard-content{display:block}
  .dash-card{break-inside:avoid;box-shadow:none;border:1px solid #ddd;margin-bottom:12px}
 }
+
+.account-button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;display:flex;align-items:center;gap:8px;color:var(--ink);font-size:12px}
+.account-dot{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:var(--lav);color:var(--purple-dark);font-weight:700}
+.dashboard-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.agenda-mini{grid-column:1/-1;min-height:0!important;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.agenda-mini h3{margin:0 0 3px;font-size:13px}
+.agenda-mini p{margin:0;font-size:11px}
+.cover-control{display:flex;align-items:center;gap:9px}
+.cover-preview{width:64px;height:42px;border-radius:9px;object-fit:cover;background:#f4eff6;border:1px solid var(--line);display:grid;place-items:center;color:var(--purple);font-size:19px}
+.cover-label{font-size:11px;color:var(--purple-dark);cursor:pointer;white-space:nowrap}
+.cover-label input{display:none}
+.account-screen{max-width:520px;margin:35px auto;background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px;text-align:center}
+.account-screen h2{font:600 25px 'Playfair Display',serif}
+.account-screen p{color:var(--muted);font-size:13px;line-height:1.7}
+.account-note{background:#f8f4fa;border-radius:12px;padding:13px;font-size:12px!important}
+@media(max-width:560px){.agenda-mini{align-items:flex-start;flex-direction:column}.cover-control{width:100%}}
 </style>
 </head>
 <body>
@@ -231,13 +247,16 @@ body.dashboard-mode .footer{margin:0;padding:18px;background:#fff}
     <div class="actions"><button class="primary" type="button" id="continueToSpace">Continuar</button></div>
   </section>
   <section class="screen" id="nextStep">
-    <div class="dashboard-head">
+    <div class="dashboard-topline">
+      <div class="dashboard-head" style="margin:0">
       <div>
         <div class="profile-chip" id="profileChip">Tu agenda adaptativa</div>
         <h1 class="dashboard-title">Tu espacio está tomando forma.</h1>
         <p class="dashboard-subtitle">Una sola agenda, organizada a tu manera.</p>
       </div>
       <button class="soft-button" id="toggleModules" type="button">⚙ Personalizar mi espacio</button>
+      </div>
+      <button class="account-button" id="openAccount" type="button"><span class="account-dot">♡</span> Entrar / Crear cuenta</button>
     </div>
     <nav class="dashboard-nav" aria-label="Secciones de Sumire">
       <button type="button" class="active" data-category="time">Mi tiempo</button>
@@ -264,11 +283,20 @@ body.dashboard-mode .footer{margin:0;padding:18px;background:#fff}
       <p>Este espacio es tuyo. Puedes organizarlo como quieras.</p>
     </div>
   </section>
+  <section class="screen" id="accountAccess">
+    <div class="account-screen">
+      <div class="flower">✿</div>
+      <h2>Tu espacio, siempre contigo.</h2>
+      <p>Desde aquí podrás iniciar sesión o crear tu cuenta Sumire para acceder a tu agenda desde distintos dispositivos.</p>
+      <p class="account-note">El acceso con cuentas todavía no está conectado. Por ahora, esta versión de prueba conserva tus respuestas en este navegador. Estamos preparando el registro seguro antes de habilitar el inicio de sesión.</p>
+      <button class="primary" id="backToDashboard" type="button">Volver a mi agenda</button>
+    </div>
+  </section>
 </div>
 <footer class="footer">Qué bueno que estás aquí. Este espacio es tuyo. ✿</footer>
 </main>
 <script>
-const screens=['welcome','questionnaire','workStatus','modules','workStyle','agendaChoice','completion','nextStep'];
+const screens=['welcome','questionnaire','workStatus','modules','workStyle','agendaChoice','completion','nextStep','accountAccess'];
 function show(id){screens.forEach(name=>document.getElementById(name).classList.toggle('active',name===id));}
 function readAnswers(){try{return JSON.parse(sessionStorage.getItem('sumireOnboarding')||'{}')}catch(e){return {}}}
 function saveAnswers(a){sessionStorage.setItem('sumireOnboarding',JSON.stringify(a))}
@@ -371,11 +399,13 @@ function renderDashboard(){
  const entries=categoryModules[activeCategory].filter(([id])=>selectedModules.has(id)||['calendar','daily-agenda','weekly-planner'].includes(id)&&activeCategory==='time');
  if(activeCategory==='time'){
   renderTimeView(content);
-  const agenda=document.createElement('article');agenda.className='dash-card';agenda.innerHTML='<h3>Mi agenda</h3><p>Organiza tus actividades y prioridades. Las actividades que agregues podrán verse en tus vistas diaria, semanal y mensual.</p>';content.append(agenda);
+  const agenda=document.createElement('article');agenda.className='dash-card agenda-mini';const info=document.createElement('div');const h=document.createElement('h3');h.textContent='Mi agenda';const p=document.createElement('p');p.textContent='Tu espacio para organizar el día a tu manera.';info.append(h,p);const cover=document.createElement('div');cover.className='cover-control';const preview=document.createElement('div');preview.className='cover-preview';preview.textContent='✿';const label=document.createElement('label');label.className='cover-label';label.textContent='Añadir imagen';const upload=document.createElement('input');upload.type='file';upload.accept='image/*';upload.addEventListener('change',()=>{const file=upload.files&&upload.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{preview.textContent='';preview.style.backgroundImage='url('+reader.result+')';preview.style.backgroundSize='cover';preview.style.backgroundPosition='center';try{sessionStorage.setItem('sumireCoverImage',reader.result)}catch(e){}};reader.readAsDataURL(file)});label.append(upload);cover.append(preview,label);agenda.append(info,cover);content.append(agenda);
  } else if(entries.length){
   entries.forEach(([id,label])=>{const card=document.createElement('article');card.className='dash-card';const h=document.createElement('h3');h.textContent=label;const p=document.createElement('p');p.textContent='Esta sección formará parte de tu agenda personal. Podrás organizarla y adaptarla a tus necesidades.';card.append(h,p);content.append(card)});
  } else {const p=document.createElement('p');p.className='dashboard-subtitle';p.textContent='Todavía no has activado herramientas en esta sección. Puedes agregarlas desde Personalizar mi espacio.';content.append(p)}
- document.querySelectorAll('.view-switch button').forEach(button=>button.addEventListener('click',()=>{activeTimeView=button.dataset.view;renderDashboard()}));
+ document.getElementById('openAccount').addEventListener('click',()=>show('accountAccess'));
+document.getElementById('backToDashboard').addEventListener('click',()=>show('nextStep'));
+document.querySelectorAll('.view-switch button').forEach(button=>button.addEventListener('click',()=>{activeTimeView=button.dataset.view;renderDashboard()}));
 document.getElementById('printAgenda').addEventListener('click',()=>window.print());
 document.querySelectorAll('.dashboard-nav button').forEach(b=>b.classList.toggle('active',b.dataset.category===activeCategory));
  document.querySelectorAll('.view-switch button').forEach(b=>b.classList.toggle('active',b.dataset.view===activeTimeView));
