@@ -617,24 +617,31 @@ function renderChildDashboard(content,a){
   const list=document.createElement('article');list.className='dash-card';const h=document.createElement('h3');h.textContent='Vacunas y dosis por edad';list.append(h);let records={};try{records=JSON.parse(localStorage.getItem('sumireChildVaccines_'+(a.childAge||'under1'))||'{}')}catch(e){}
   const storageKey='sumireChildVaccines_'+(a.childAge||'under1');
   const doctorNames=[...new Set(Object.values(records).map(x=>x&&x.doctor).filter(Boolean))];
-  schedule.forEach(([age,name,dose])=>{
-   const key=age+'|'+name+'|'+dose,record=records[key]||{},row=document.createElement('div');row.className='child-routine';row.style.alignItems='flex-start';
-   const wrap=document.createElement('span');wrap.style.flex='1';const strong=document.createElement('strong');strong.textContent=age+' · '+name+' — '+dose;
-   const checkLabel=document.createElement('label');checkLabel.style.cssText='display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12px';
-   const check=document.createElement('input');check.type='checkbox';check.checked=!!record.applied;const checkText=document.createElement('span');checkText.textContent='Vacuna aplicada';checkLabel.append(check,checkText);
-   const fields=document.createElement('div');fields.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-top:12px;width:100%;box-sizing:border-box';
-   const fieldStyle='display:block;width:100%;min-width:0;height:42px;box-sizing:border-box;padding:9px 11px;border:1px solid #dcd2e3;border-radius:10px;background:#fff;color:#403747;font:13px Arial,sans-serif;appearance:auto';
-   const makeField=(caption,type,value,placeholder)=>{const box=document.createElement('label');box.style.cssText='display:block;min-width:0;color:#62566b;font-size:12px;font-weight:600';const label=document.createElement('span');label.textContent=caption;label.style.cssText='display:block;margin-bottom:5px';const input=document.createElement('input');input.type=type;input.value=value||'';input.style.cssText=fieldStyle;input.setAttribute('aria-label',caption+' de '+name);if(placeholder)input.placeholder=placeholder;box.append(label,input);fields.append(box);return input};
+  schedule.forEach(([age,name,dose],i)=>{
+   const key=age+'|'+name+'|'+dose,record=records[key]||{};
+   const row=document.createElement('section');row.className='child-routine';row.style.cssText='display:block!important;width:100%;box-sizing:border-box;padding:16px;margin-top:12px';
+   const strong=document.createElement('strong');strong.textContent=age+' · '+name+' — '+dose;strong.style.cssText='display:block;margin-bottom:12px;font-size:14px;color:#403747';
+   const checkLabel=document.createElement('label');checkLabel.style.cssText='display:flex;align-items:center;gap:9px;margin:8px 0 14px;font-size:13px;color:#51465a';
+   const check=document.createElement('input');check.type='checkbox';check.checked=!!record.applied;check.style.cssText='width:20px!important;height:20px!important;flex:0 0 20px;accent-color:#9b7ab0';
+   const checkText=document.createElement('span');checkText.textContent='Vacuna aplicada';checkLabel.append(check,checkText);
+   const fields=document.createElement('div');fields.style.cssText='display:grid!important;grid-template-columns:repeat( auto-fit, minmax(190px,1fr));gap:12px;width:100%;margin:12px 0;box-sizing:border-box';
+   const makeField=(caption,type,value,placeholder)=>{
+    const box=document.createElement('div');box.style.cssText='display:block!important;min-width:0;width:100%';
+    const label=document.createElement('label');label.textContent=caption;label.style.cssText='display:block!important;margin:0 0 6px;font:600 12px Arial,sans-serif;color:#62566b';
+    const input=document.createElement('input');input.type=type;input.value=value||'';input.placeholder=placeholder||'';input.setAttribute('aria-label',caption+' '+name);
+    input.style.cssText='display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;height:44px!important;box-sizing:border-box!important;padding:10px 12px!important;border:1px solid #cfc3d8!important;border-radius:10px!important;background:#fff!important;color:#403747!important;font:14px Arial,sans-serif!important;opacity:1!important;visibility:visible!important';
+    box.append(label,input);fields.append(box);return input;
+   };
    const date=makeField('Fecha de aplicación','date',record.date,'');
    const time=makeField('Hora de aplicación','time',record.time,'');
-   const doctor=makeField('Profesional de salud (opcional)','text',record.doctor,'Nombre del médico/a o enfermero/a');
+   const doctor=makeField('Profesional que atendió (opcional)','text',record.doctor,'Nombre del médico/a o enfermero/a');
    const dl=document.createElement('datalist');dl.id='sumire-vaccine-doctors-'+i;doctor.setAttribute('list',dl.id);doctorNames.forEach(n=>{const o=document.createElement('option');o.value=n;dl.append(o)});
+   const help=document.createElement('p');help.textContent='Completa la fecha y la hora antes de marcar la dosis como aplicada. El nombre del profesional es opcional y quedará disponible como sugerencia para otras vacunas.';help.style.cssText='margin:8px 0 0;font:12px/1.5 Arial,sans-serif;color:#786b80';
    const save=()=>{records[key]={...record,applied:check.checked,date:date.value,time:time.value,doctor:doctor.value.trim()};localStorage.setItem(storageKey,JSON.stringify(records))};
-   check.onchange=()=>{if(check.checked&&(!date.value||!time.value)){check.checked=false;alert('Antes de marcarla como aplicada, registra la fecha y la hora. El nombre del profesional es opcional.');return}save();record.applied=check.checked};
-   [date,time,doctor].forEach(input=>input.addEventListener('change',()=>{if(check.checked&&(!date.value||!time.value)){check.checked=false;alert('Completa fecha y hora para mantener la dosis marcada como aplicada.')}save()}));
-   const help=document.createElement('small');help.textContent='Fecha y hora obligatorias al marcarla aplicada. El profesional es opcional; se sugerirán nombres registrados anteriormente.';help.style.cssText='display:block;margin-top:6px;color:#786b80;font-size:11px';
-   wrap.append(strong,checkLabel,fields,dl,help);row.append(wrap);list.append(row)
-  });content.append(list);
+   check.addEventListener('change',()=>{if(check.checked&&(!date.value||!time.value)){check.checked=false;alert('Completa primero la fecha y la hora de aplicación.');return}save()});
+   [date,time,doctor].forEach(input=>input.addEventListener('change',()=>{if(check.checked&&(!date.value||!time.value)){check.checked=false;alert('Completa la fecha y la hora para mantener la dosis marcada como aplicada.')}save()}));
+   row.append(strong,checkLabel,fields,dl,help);list.append(row);
+  });content.append(list);content.append(list);
   const privacy=document.createElement('p');privacy.className='child-privacy';privacy.textContent='Privacidad: estos datos se guardan en este navegador y dispositivo. No son un historial clínico compartido ni una copia oficial del MINSA. Protege el acceso al teléfono y conserva también el carné oficial.';content.append(privacy);
   const note=document.createElement('p');note.className='child-privacy';note.textContent='El esquema individual puede variar por antecedentes, condiciones de salud, recuperación de dosis atrasadas y disponibilidad. Una vacuna combinada protege contra varias enfermedades en una aplicación; el número de enfermedades no equivale al número de pinchazos. Nirsevimab es un anticuerpo monoclonal, no una vacuna. Confirma siempre las dosis con el personal de salud.';content.append(note);
   const official=document.createElement('p');official.className='child-note';official.textContent='Esta cartilla es un organizador familiar y no reemplaza el carné oficial. Consulta el registro del MINSA en carnetvacunacion.minsa.gob.pe.';content.append(official);
