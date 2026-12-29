@@ -590,12 +590,36 @@ function renderChildAgenda(content){
  content.append(listCard);
 }
 function renderChildRoutines(content){
- const card=document.createElement('article');card.className='dash-card';card.innerHTML='<h3>Nuestras rutinas</h3><p>El adulto puede crear y adaptar los momentos del día. El pequeño verá una lista sencilla con dibujos.</p>';
- const defaults=[['🌅','Despertar'],['🥣','Comer'],['🧸','Jugar'],['📚','Leer y descubrir'],['🌙','Descansar']];
- let saved=[];try{saved=JSON.parse(localStorage.getItem('sumireChildRoutines')||'[]')}catch(e){}
- const routines=saved.length?saved:defaults;
- routines.forEach(([icon,name],i)=>{const row=document.createElement('label');row.className='child-routine';const check=document.createElement('input');check.type='checkbox';check.checked=!!(JSON.parse(localStorage.getItem('sumireChildRoutineDone')||'{}')[i]);check.addEventListener('change',()=>{let done={};try{done=JSON.parse(localStorage.getItem('sumireChildRoutineDone')||'{}')}catch(e){}done[i]=check.checked;localStorage.setItem('sumireChildRoutineDone',JSON.stringify(done))});const text=document.createElement('span');text.innerHTML='<strong>'+icon+' '+name+'</strong><span>Actividad de la rutina</span>';row.append(check,text);card.append(row)});
- const form=document.createElement('form');form.className='task-form';const input=document.createElement('input');input.type='text';input.name='routine';input.placeholder='Añadir una rutina';input.required=true;const button=document.createElement('button');button.type='submit';button.className='task-add';button.textContent='＋ Agregar rutina';form.append(input,button);form.addEventListener('submit',e=>{e.preventDefault();const name=input.value.trim();if(!name)return;const list=[...routines,['⭐',name]];localStorage.setItem('sumireChildRoutines',JSON.stringify(list));renderDashboard()});card.append(form);content.append(card);
+ const answers=readAnswers(),age=answers.childAge||'3-4';
+ const card=document.createElement('article');card.className='dash-card';
+ const heading=document.createElement('h3');heading.textContent='Rutinas sanas para cada día';card.append(heading);
+ const intro=document.createElement('p');intro.textContent='Estas son pequeñas rutinas básicas para acompañar su bienestar. No son horarios rígidos: la familia puede adaptarlas al ritmo y las necesidades del niño o la niña.';card.append(intro);
+ const ageDefaults={
+  under1:[['🍼','Alimentación','Leche materna o fórmula y, cuando corresponda por edad y orientación sanitaria, alimentación complementaria.'],['🧷','Cambio de pañal e higiene','Cambiar cuando sea necesario y limpiar con suavidad.'],['🌙','Sueño seguro','Acompañar el descanso; acostarlo boca arriba, en superficie firme y despejada.'],['🐣','Movimiento acompañado','Un ratito boca abajo solo cuando esté despierto y siempre bajo vigilancia.'],['🎵','Hablar, cantar y abrazar','Compartir momentos de voz, contacto y cariño.']],
+  '1-2':[['🥣','Comidas y agua','Ofrecer comidas variadas y agua durante el día, según su etapa.'],['🧼','Lavarse las manos','Acompañarlo antes de comer y después de usar el baño o jugar.'],['🪥','Cuidado de los dientes','Cepillado con ayuda de una persona adulta, mañana y noche.'],['🧸','Juego y movimiento','Dejar tiempo para explorar y moverse en un entorno seguro.'],['📖','Cuento y palabras','Mirar libros, nombrar objetos y conversar juntos.'],['🌙','Rutina para dormir','Mantener un momento tranquilo antes del descanso.']],
+  '3-4':[['🌞','Comenzar el día','Despertar con calma, asearse y vestirse con acompañamiento.'],['🥗','Comer variado','Compartir comidas y pequeños refrigerios adecuados a su edad.'],['🧼','Manos limpias','Lavarse las manos antes de comer y después de ir al baño.'],['🪥','Cepillarse los dientes','Cepillado por la mañana y antes de dormir con supervisión adulta.'],['🏃','Jugar y moverse','Tener tiempo diario para jugar, bailar y moverse de forma segura.'],['📚','Leer o contar historias','Compartir un cuento, canciones o conversación.'],['🧺','Guardar los juguetes','Practicar pequeñas tareas con ayuda, sin presión.'],['🌙','Prepararse para dormir','Bajar el ritmo con higiene, cuento y descanso.']],
+  '5':[['🌞','Aseo y vestirse','Practicar hábitos de higiene y vestirse con la ayuda que necesite.'],['🥗','Comidas saludables','Mantener momentos regulares para comer y beber agua.'],['🧼','Lavarse las manos','Antes de comer, después del baño y al volver de jugar.'],['🪥','Cepillarse los dientes','Por la mañana y antes de dormir, con supervisión adulta.'],['🎒','Preparar sus cosas','Ordenar mochila o materiales junto a una persona adulta.'],['⚽','Juego activo','Reservar tiempo para jugar, moverse y estar al aire libre de forma segura.'],['📖','Leer y conversar','Compartir un cuento o hablar sobre lo que descubrió.'],['🧸','Ordenar y colaborar','Guardar juguetes y colaborar con una tarea sencilla.'],['🌙','Rutina de descanso','Dejar pantallas y actividades estimulantes antes de dormir y mantener un ritual tranquilo.']]
+ };
+ const storageKey='sumireChildRoutines_'+age,doneKey='sumireChildRoutineDone_'+age;
+ let saved=[];try{saved=JSON.parse(localStorage.getItem(storageKey)||'[]')}catch(e){}
+ if(!Array.isArray(saved)||!saved.length){try{const legacy=JSON.parse(localStorage.getItem('sumireChildRoutines')||'[]');if(Array.isArray(legacy)&&legacy.length){saved=legacy;localStorage.setItem(storageKey,JSON.stringify(saved))}}catch(e){}}
+ const routines=saved.length?saved:(ageDefaults[age]||ageDefaults['3-4']);
+ let done={};try{done=JSON.parse(localStorage.getItem(doneKey)||'{}')}catch(e){}
+ routines.forEach((routine,i)=>{
+  const [icon,name,description]=Array.isArray(routine)?routine:['⭐',String(routine),'Rutina personalizada por la familia.'];
+  const row=document.createElement('label');row.className='child-routine';
+  const check=document.createElement('input');check.type='checkbox';check.checked=!!done[i];
+  check.addEventListener('change',()=>{let current={};try{current=JSON.parse(localStorage.getItem(doneKey)||'{}')}catch(e){}current[i]=check.checked;localStorage.setItem(doneKey,JSON.stringify(current))});
+  const text=document.createElement('span'),strong=document.createElement('strong'),detail=document.createElement('span');strong.textContent=icon+' '+name;detail.textContent=description||'Rutina personalizada por la familia.';text.append(strong,detail);row.append(check,text);card.append(row);
+ });
+ const addTitle=document.createElement('h3');addTitle.textContent='¿Quieres agregar otra rutina?';addTitle.style.marginTop='22px';card.append(addTitle);
+ const form=document.createElement('form');form.className='task-form';
+ const input=document.createElement('input');input.type='text';input.name='routine';input.placeholder='Ej. Regar las plantas juntos';input.required=true;input.maxLength=70;
+ const button=document.createElement('button');button.type='submit';button.className='task-add';button.textContent='＋ Agregar rutina';form.append(input,button);
+ form.addEventListener('submit',e=>{e.preventDefault();const name=input.value.trim();if(!name)return;const list=[...routines,['⭐',name,'Rutina agregada por la familia.']];localStorage.setItem(storageKey,JSON.stringify(list));renderDashboard()});
+ card.append(form);
+ const note=document.createElement('p');note.className='child-privacy';note.textContent='Cada niño tiene su propio ritmo. En bebés, la alimentación, el sueño y las actividades deben ajustarse a su edad y a las indicaciones de su profesional de salud. La rutina de sueño seguro es especialmente importante.';card.append(note);
+ content.append(card);
 }
 function renderChildDashboard(content,a){
  const age={under1:'primeros meses', '1-2':'1 a 2 años','3-4':'3 a 4 años','5':'5 años'}[a.childAge]||'esta etapa';
