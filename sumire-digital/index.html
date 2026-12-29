@@ -40,6 +40,42 @@ select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:1
 .error{color:#a34f68;font-size:12px;text-align:center;min-height:18px;margin-top:12px}
 .footer{text-align:center;color:#9a919f;font-size:11px;margin-top:20px}
 @media(max-width:480px){body{padding:16px}.panel{border-radius:21px}.brand{margin-bottom:18px}}
+
+/* Dashboard Sumire */
+body.dashboard-mode{display:block;padding:0;background:#f8f6f2}
+body.dashboard-mode main{width:100%;max-width:none}
+body.dashboard-mode .brand{display:flex;align-items:center;gap:12px;text-align:left;margin:0;padding:14px 4vw;background:#fff;border-bottom:1px solid var(--line)}
+body.dashboard-mode .flower{width:38px;height:38px;margin:0;border-radius:13px;font-size:22px}
+body.dashboard-mode .brand-name{font-size:20px}
+body.dashboard-mode .brand-sub{margin:0}
+body.dashboard-mode .panel{border:0;border-radius:0;box-shadow:none;background:transparent;padding:24px 4vw;min-height:calc(100vh - 90px)}
+body.dashboard-mode .footer{margin:0;padding:18px;background:#fff}
+.dashboard-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.profile-chip,.soft-button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 13px;color:var(--ink);font-size:12px}
+.dashboard-title{font:600 clamp(23px,3vw,32px) 'Playfair Display',serif;margin:8px 0}
+.dashboard-subtitle{font-size:13px;color:var(--muted);margin:0}
+.dashboard-nav{display:flex;gap:8px;overflow-x:auto;padding:8px 0 16px}
+.dashboard-nav button{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:22px;padding:10px 15px;color:var(--muted)}
+.dashboard-nav button.active{background:var(--lav);border-color:#d7c6e0;color:var(--purple-dark)}
+.dashboard-layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;align-items:start}
+.dashboard-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dash-card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:17px;min-height:150px}
+.dash-card h3{font-size:14px;margin:0 0 12px}
+.dash-card p,.dash-card li{font-size:12px;line-height:1.7;color:var(--muted)}
+.dash-card ul{padding-left:18px;margin:0}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;font-size:11px;color:var(--muted)}
+.calendar-grid span{padding:7px 2px;border-radius:8px;background:#faf8fb}
+.calendar-grid span.today{background:var(--lav);color:var(--purple-dark);font-weight:700}
+.dashboard-aside{background:#fff;border:1px solid var(--line);border-radius:17px;padding:17px}
+.dashboard-aside h3{font-size:14px;margin:0 0 8px}
+.module-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #f1edf2;font-size:12px}
+.module-row input{accent-color:var(--purple);width:16px;height:16px}
+.welcome-footer{text-align:center;padding:28px 10px 12px}
+.welcome-footer h2{font:600 23px 'Playfair Display',serif;margin:0 0 7px}
+.welcome-footer p{font-size:13px;color:var(--muted);margin:0}
+@media(max-width:850px){.dashboard-layout{grid-template-columns:1fr}.dashboard-aside{order:-1}}
+@media(max-width:560px){body.dashboard-mode .panel{padding:18px 4vw}.dashboard-content{grid-template-columns:1fr}.dashboard-head{align-items:flex-start}}
+
 </style>
 </head>
 <body>
@@ -165,9 +201,37 @@ select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:1
     <div class="actions"><button class="primary" type="button" id="continueToSpace">Continuar</button></div>
   </section>
   <section class="screen" id="nextStep">
-    <div class="eyebrow">Tu espacio personal</div>
-    <h2 class="question-title">¡Comencemos!</h2>
-    <p class="intro">Tus preferencias están listas. El siguiente paso será diseñar y personalizar tu espacio.</p>
+    <div class="dashboard-head">
+      <div>
+        <div class="profile-chip" id="profileChip">Tu agenda adaptativa</div>
+        <h1 class="dashboard-title">Tu espacio está tomando forma.</h1>
+        <p class="dashboard-subtitle">Una sola agenda, organizada a tu manera.</p>
+      </div>
+      <button class="soft-button" id="toggleModules" type="button">⚙ Personalizar mi espacio</button>
+    </div>
+    <nav class="dashboard-nav" aria-label="Secciones de Sumire">
+      <button type="button" class="active" data-category="time">Mi tiempo</button>
+      <button type="button" data-category="activities">Mis actividades</button>
+      <button type="button" data-category="growth">Mi desarrollo</button>
+      <button type="button" data-category="resources">Mis recursos</button>
+      <button type="button" data-category="wellbeing">Mi bienestar</button>
+      <button type="button" data-category="space">Mi espacio</button>
+    </nav>
+    <div class="dashboard-layout">
+      <div class="dashboard-content" id="dashboardContent">
+        <article class="dash-card"><h3>Mi calendario</h3><div class="calendar-grid"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span class="today">9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span></div></article>
+        <article class="dash-card"><h3>Mi agenda de hoy</h3><ul><li>Organiza tus actividades.</li><li>Agrega tareas y prioridades.</li><li>Planifica tu día a tu ritmo.</li></ul></article>
+      </div>
+      <aside class="dashboard-aside" id="modulePanel">
+        <h3>Personaliza tus secciones</h3>
+        <p class="dashboard-subtitle">Puedes mostrar u ocultar herramientas cuando quieras. Tus datos se conservarán.</p>
+        <div id="moduleToggles"></div>
+      </aside>
+    </div>
+    <div class="welcome-footer">
+      <h2>Qué bueno que estás aquí.</h2>
+      <p>Este espacio es tuyo. Puedes organizarlo como quieras.</p>
+    </div>
   </section>
 </div>
 <footer class="footer">Qué bueno que estás aquí. Este espacio es tuyo. ✿</footer>
@@ -221,7 +285,50 @@ document.getElementById('continueToSpace').addEventListener('click',()=>{
  const next=document.getElementById('nextStep');
  next.querySelector('.question-title').textContent='¡Comencemos a crear '+title.toLowerCase()+'!';
  next.classList.add('active');
+ document.body.classList.add('dashboard-mode');
+ renderDashboard();
+ renderModuleToggles();
 });
+
+const categoryModules={
+ time:[['calendar','Calendario'],['daily-agenda','Agenda diaria'],['weekly-planner','Planificador semanal']],
+ activities:[['tasks','Tareas y pendientes'],['shopping','Lista de compras'],['work-projects','Trabajo y proyectos']],
+ growth:[['study','Estudio y cuadernos'],['habits','Hábitos y objetivos']],
+ resources:[['finances','Finanzas y gastos']],
+ wellbeing:[['diary','Diario personal'],['medication-reminders','Recordatorios de medicamentos']],
+ space:[['notes','Notas rápidas'],['notebooks','Apuntes'],['daily-quotes','Frases para tu día a día']]
+};
+const allModules=Object.values(categoryModules).flat();
+let activeCategory='time';
+function currentAnswers(){return readAnswers()}
+function renderDashboard(){
+ const a=currentAnswers();
+ const selectedModules=new Set(a.modules||[]);
+ const content=document.getElementById('dashboardContent');
+ content.replaceChildren();
+ const entries=categoryModules[activeCategory].filter(([id])=>selectedModules.has(id)||['calendar','daily-agenda','weekly-planner'].includes(id)&&activeCategory==='time');
+ if(activeCategory==='time'){
+  const cal=document.createElement('article');cal.className='dash-card';cal.innerHTML='<h3>Mi calendario</h3><div class="calendar-grid"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span class="today">9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span></div>';content.append(cal);
+  const agenda=document.createElement('article');agenda.className='dash-card';agenda.innerHTML='<h3>Mi agenda</h3><p>Tu día comienza aquí. Pronto podrás agregar actividades, horarios y prioridades.</p><ul><li>Vista diaria</li><li>Vista semanal</li><li>Vista mensual</li></ul>';content.append(agenda);
+ } else if(entries.length){
+  entries.forEach(([id,label])=>{const card=document.createElement('article');card.className='dash-card';const h=document.createElement('h3');h.textContent=label;const p=document.createElement('p');p.textContent='Esta sección formará parte de tu agenda personal. Podrás organizarla y adaptarla a tus necesidades.';card.append(h,p);content.append(card)});
+ } else {const p=document.createElement('p');p.className='dashboard-subtitle';p.textContent='Todavía no has activado herramientas en esta sección. Puedes agregarlas desde Personalizar mi espacio.';content.append(p)}
+ document.querySelectorAll('.dashboard-nav button').forEach(b=>b.classList.toggle('active',b.dataset.category===activeCategory));
+ document.getElementById('profileChip').textContent='Perfil · '+(a.ageRange||'Personalizado').replace('under6','Menos de 6 años').replace('45plus','45+ años');
+}
+function renderModuleToggles(){
+ const wrap=document.getElementById('moduleToggles');wrap.replaceChildren();
+ const a=currentAnswers();const chosen=new Set(a.modules||[]);
+ allModules.forEach(([id,label])=>{
+  const row=document.createElement('label');row.className='module-row';
+  const text=document.createElement('span');text.textContent=label;
+  const input=document.createElement('input');input.type='checkbox';input.checked=chosen.has(id);input.setAttribute('aria-label','Mostrar '+label);
+  input.addEventListener('change',()=>{const updated=currentAnswers();const set=new Set(updated.modules||[]);if(input.checked)set.add(id);else set.delete(id);updated.modules=[...set];saveAnswers(updated);renderDashboard()});
+  row.append(text,input);wrap.append(row);
+ });
+}
+document.querySelectorAll('.dashboard-nav button').forEach(button=>button.addEventListener('click',()=>{activeCategory=button.dataset.category;renderDashboard()}));
+document.getElementById('toggleModules').addEventListener('click',()=>{const panel=document.getElementById('modulePanel');panel.scrollIntoView({behavior:'smooth',block:'nearest'});});
 </script>
 </body>
 </html>
