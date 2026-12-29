@@ -653,7 +653,13 @@ function renderDashboard(){
  content.replaceChildren();
  if(a.ageRange==='under6'){
   renderChildDashboard(content,a);
-  document.getElementById('timeToolbar').classList.toggle('hidden',activeCategory!=='child-day');
+  const toolbar=document.getElementById('timeToolbar');
+  toolbar.classList.toggle('hidden',activeCategory!=='child-day');
+  document.querySelectorAll('.view-switch button').forEach(button=>{
+   const isActive=button.dataset.view===activeTimeView;
+   button.classList.toggle('active',isActive);
+   button.setAttribute('aria-pressed',String(isActive));
+  });
   document.getElementById('profileChip').textContent='Mi pequeño mundo · '+({under1:'Menos de 1 año','1-2':'1 a 2 años','3-4':'3 a 4 años','5':'5 años'}[a.childAge]||'Personalizado');
   document.querySelectorAll('.dashboard-nav button').forEach(b=>b.classList.toggle('active',b.dataset.category===activeCategory));
   const aside=document.getElementById('modulePanel');
@@ -676,7 +682,16 @@ document.querySelectorAll('.dashboard-nav button').forEach(b=>b.classList.toggle
 }
 document.getElementById('openAccount').addEventListener('click',()=>show('accountAccess'));
 document.getElementById('backToDashboard').addEventListener('click',()=>{show('nextStep');document.body.classList.add('dashboard-mode')});
-document.querySelectorAll('.view-switch button').forEach(button=>button.addEventListener('click',()=>{activeTimeView=button.dataset.view;renderDashboard()}));
+document.querySelectorAll('.view-switch button').forEach(button=>button.addEventListener('click',()=>{
+ if(!['day','week','month'].includes(button.dataset.view))return;
+ activeTimeView=button.dataset.view;
+ document.querySelectorAll('.view-switch button').forEach(b=>{
+  const isActive=b===button;
+  b.classList.toggle('active',isActive);
+  b.setAttribute('aria-pressed',String(isActive));
+ });
+ renderDashboard();
+}));
 document.getElementById('printAgenda').addEventListener('click',()=>window.print());
 function renderModuleToggles(){
  const wrap=document.getElementById('moduleToggles');wrap.replaceChildren();
