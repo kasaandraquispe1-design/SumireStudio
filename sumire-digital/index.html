@@ -122,6 +122,23 @@ body.dashboard-mode .footer{margin:0;padding:18px;background:#fff}
 .account-screen p{color:var(--muted);font-size:13px;line-height:1.7}
 .account-note{background:#f8f4fa;border-radius:12px;padding:13px;font-size:12px!important}
 @media(max-width:560px){.agenda-mini{align-items:flex-start;flex-direction:column}.cover-control{width:100%}}
+
+/* Layout amplio: agenda protagonista y hábitos esenciales en una columna lateral */
+.dashboard-layout{display:grid;grid-template-columns:minmax(0,1fr) 255px;gap:22px;align-items:start}
+.dashboard-content{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
+.dashboard-content .dash-card{width:100%;min-height:220px;padding:22px}
+.dashboard-content .agenda-mini{min-height:0!important;padding:12px 16px}
+.dashboard-aside{position:sticky;top:18px}
+.habits-panel h3{margin:0 0 6px}
+.habit-intro{font-size:11px;color:var(--muted);line-height:1.5;margin:0 0 12px}
+.habit-check{display:flex;align-items:flex-start;gap:9px;padding:11px 0;border-bottom:1px solid #f0edf1;font-size:12px;line-height:1.45}
+.habit-check input{accent-color:var(--purple);margin-top:2px}
+.habit-caption{font-size:10px;color:var(--muted);margin-top:12px}
+.module-settings{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.module-settings summary{font-size:12px;color:var(--purple-dark);cursor:pointer;font-weight:600}
+.module-settings #moduleToggles{max-height:300px;overflow:auto;margin-top:8px}
+@media(max-width:850px){.dashboard-layout{grid-template-columns:minmax(0,1fr) 225px;gap:14px}}
+@media(max-width:680px){.dashboard-layout{grid-template-columns:1fr}.dashboard-aside{position:static;order:2}.dashboard-content .dash-card{min-height:170px;padding:16px}}
 </style>
 </head>
 <body>
@@ -273,9 +290,20 @@ body.dashboard-mode .footer{margin:0;padding:18px;background:#fff}
         <article class="dash-card"><h3>Mi agenda de hoy</h3><ul><li>Organiza tus actividades.</li><li>Agrega tareas y prioridades.</li><li>Planifica tu día a tu ritmo.</li></ul></article>
       </div>
       <aside class="dashboard-aside" id="modulePanel">
-        <h3>Personaliza tus secciones</h3>
-        <p class="dashboard-subtitle">Puedes mostrar u ocultar herramientas cuando quieras. Tus datos se conservarán.</p>
-        <div id="moduleToggles"></div>
+        <div class="habits-panel">
+          <h3>Hábitos importantes</h3>
+          <p class="habit-intro">Pequeñas acciones para cuidar tu día.</p>
+          <label class="habit-check"><input type="checkbox"> <span>Beber suficiente agua</span></label>
+          <label class="habit-check"><input type="checkbox"> <span>Tomar un momento para descansar</span></label>
+          <label class="habit-check"><input type="checkbox"> <span>Dedicar tiempo a una prioridad</span></label>
+          <label class="habit-check"><input type="checkbox"> <span>Preparar lo necesario para mañana</span></label>
+          <p class="habit-caption">Puedes adaptar estos hábitos a tu rutina.</p>
+        </div>
+        <details class="module-settings">
+          <summary>Personalizar mis secciones</summary>
+          <p class="dashboard-subtitle">Muestra u oculta herramientas. Tus datos se conservarán.</p>
+          <div id="moduleToggles"></div>
+        </details>
       </aside>
     </div>
     <div class="welcome-footer">
@@ -424,7 +452,7 @@ function renderModuleToggles(){
  });
 }
 document.querySelectorAll('.dashboard-nav button').forEach(button=>button.addEventListener('click',()=>{activeCategory=button.dataset.category;renderDashboard()}));
-document.getElementById('toggleModules').addEventListener('click',()=>{const panel=document.getElementById('modulePanel');panel.scrollIntoView({behavior:'smooth',block:'nearest'});});
+document.getElementById('toggleModules').addEventListener('click',()=>{const settings=document.querySelector('.module-settings');settings.open=!settings.open;settings.scrollIntoView({behavior:'smooth',block:'nearest'});});
 </script>
 </body>
 </html>
