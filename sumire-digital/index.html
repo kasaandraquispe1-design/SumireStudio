@@ -271,24 +271,23 @@ document.getElementById('continueStyle').addEventListener('click',()=>{
  const a=readAnswers();a.workStyle=v.value;saveAnswers(a);show('agendaChoice');
 });
 document.getElementById('backToStyle').addEventListener('click',()=>show('workStyle'));
-document.getElementById('finishOnboarding').addEventListener('click',()=>{
- const v=selected('agendaChoice');
- if(!v){document.getElementById('agendaError').textContent='Elige cómo te gustaría comenzar tu agenda.';return}
- const a=readAnswers();a.agendaChoice=v.value;saveAnswers(a);show('completion');
-});
-document.getElementById('continueToSpace').addEventListener('click',()=>{
+function openPersonalSpace(){
  const a=readAnswers();
- const mainModule=(a.modules&&a.modules.length)?a.modules[0]:'daily-agenda';
- const moduleTitles={'daily-agenda':'Mi agenda','weekly-planner':'Mi agenda','calendar':'Mi agenda',tasks:'Mis tareas',study:'Mi estudio','work-projects':'Mis proyectos',finances:'Mis finanzas',shopping:'Mis listas',diary:'Mi diario',notebooks:'Mis apuntes',notes:'Mis notas',habits:'Mis hábitos','medication-reminders':'Mis recordatorios','daily-quotes':'Mi espacio'};
- const title=moduleTitles[mainModule]||'Mi espacio';
- document.getElementById('completion').classList.remove('active');
  const next=document.getElementById('nextStep');
- next.querySelector('.question-title').textContent='¡Comencemos a crear '+title.toLowerCase()+'!';
- next.classList.add('active');
+ const profile=document.getElementById('profileChip');
+ if(profile) profile.textContent='Perfil · '+(a.ageRange||'Personalizado');
+ show('nextStep');
  document.body.classList.add('dashboard-mode');
  renderDashboard();
  renderModuleToggles();
+}
+document.getElementById('finishOnboarding').addEventListener('click',()=>{
+ const v=selected('agendaChoice');
+ if(!v){document.getElementById('agendaError').textContent='Elige cómo te gustaría comenzar tu agenda.';return}
+ const a=readAnswers();a.agendaChoice=v.value;saveAnswers(a);
+ openPersonalSpace();
 });
+document.getElementById('continueToSpace').addEventListener('click',openPersonalSpace);
 
 const categoryModules={
  time:[['calendar','Calendario'],['daily-agenda','Agenda diaria'],['weekly-planner','Planificador semanal']],
